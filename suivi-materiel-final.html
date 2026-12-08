@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suivi du matériel</title>
+<meta name="claude:search" content="Outil de suivi du matériel pour un département d’agronomie : l’administrateur enregistre le stock, les prêts aux groupes, les retours, pertes et inventaires, avec signature au doigt. Fonctionne sur téléphone, interface sobre, calcul du reste en direct. Aussi appelé registre de prêt de matériel ou gestion de stock.">
+<style>
+:root{--bg:#f3f4f6;--fg:#15191e;--card:#ffffff;--bd:#b9c1ca;--mut:#4b5662;--pri:#14532d;--prifg:#ffffff;--red:#b91c1c;--redbg:#fee2e2;--warn:#7c2d12;--warnbg:#fef3c7;--okc:#166534;--okbg:#dcfce7}
+[data-theme="dark"]{--bg:#101418;--fg:#e8ebee;--card:#1b2127;--bd:#3a4551;--mut:#9ca8b4;--pri:#4ade80;--prifg:#052e16;--red:#fca5a5;--redbg:#450a0a;--warn:#fcd34d;--warnbg:#3b2a05;--okc:#86efac;--okbg:#052e16}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{max-width:720px;margin:0 auto;padding:10px 10px 96px}
+h1{font-size:1.35rem;margin:6px 0}
+h2{font-size:1.1rem;margin:0 0 8px}
+h3{font-size:1rem;margin:10px 0 6px}
+h4{font-size:.95rem;margin:12px 0 4px}
+p{margin:6px 0}
+small,.mut{color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:2px solid var(--bd);border-radius:8px;background:var(--card);cursor:pointer}
+button.pri{background:var(--pri);color:var(--prifg);border-color:var(--pri);font-weight:600}
+button.arme{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+button.gros{display:block;width:100%;min-height:56px;margin:10px 0;font-size:1.1rem}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--bd);border-radius:8px;background:var(--card)}
+input[type=checkbox]{width:28px;min-height:28px;height:28px;flex:none}
+input[type=number]{width:84px}
+textarea{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+label{display:block;margin:8px 0 2px;font-weight:600}
+label.coche{display:flex;align-items:center;gap:10px;margin:0;min-height:44px}
+.carte{background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}
+.carte.retard{border-color:var(--red);background:var(--redbg)}
+.carte.neg{border-color:var(--red)}
+.carte.ok{border-color:var(--okc);background:var(--okbg)}
+.carte.alerte{border-color:var(--warn);background:var(--warnbg)}
+button.carte{display:block;width:100%;text-align:left}
+.aide{background:var(--warnbg);color:var(--warn);border:2px dashed var(--warn);border-radius:10px;padding:10px;margin:10px 0}
+.verif{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border:1px solid var(--bd);border-radius:10px;font-size:.8rem;color:var(--mut)}
+.calc{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;margin:4px 0}
+.rang{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.rang>input{flex:1;min-width:90px}
+.lg{border-top:1px solid var(--bd);padding:6px 0}
+.lg:first-child{border-top:0}
+.tri{display:flex;gap:8px;flex-wrap:wrap}
+.tri label{font-weight:400;margin:0}
+.tri input{width:72px}
+.panneau{border-top:2px solid var(--bd);margin-top:8px;padding-top:4px}
+details{background:var(--card);border:2px solid var(--bd);border-radius:10px;margin:10px 0;padding:0 10px}
+details>summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:8px}
+details.verifb{border-color:var(--red);background:var(--redbg)}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.haut .rang{margin:0}
+#msg{position:sticky;top:0;z-index:20;max-width:720px;margin:0 auto}
+#msg .m{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;font-weight:600;border:2px solid}
+#msg .err{background:var(--redbg);color:var(--red);border-color:var(--red)}
+#msg .bon{background:var(--okbg);color:var(--okc);border-color:var(--okc)}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:2px solid var(--bd);z-index:10}
+#nav button{flex:1;min-height:60px;border:0;border-radius:0;font-weight:700;font-size:1rem;background:transparent}
+#nav button.actif{background:var(--pri);color:var(--prifg)}
+.sig{display:block;width:100%;height:140px;background:#fff;border:2px solid var(--bd);border-radius:8px;touch-action:none}
+.sigsvg{width:220px;max-width:100%;height:auto;background:#fff;color:#000;border:1px solid var(--bd);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--bd);padding:4px 6px;text-align:left;vertical-align:top}
+.hist{border-top:1px solid var(--bd);padding:8px 0;font-size:.92rem}
+.hist .t{color:var(--mut);font-size:.85rem}
+.annule{text-decoration:line-through;color:var(--mut)}
+#zone-impression{display:none}
+/* ===== MISE EN PAGE DES FICHES IMPRIMABLES (à ajuster selon le registre papier) ===== */
+.fiche{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:12pt}
+.fiche h1{font-size:18pt;text-align:center;margin:0 0 4mm;border-bottom:2px solid #000;padding-bottom:2mm}
+.fiche table{margin:3mm 0}
+.fiche td,.fiche th{border:1px solid #000;padding:2mm;font-size:11pt}
+.fiche th{background:#eee}
+.fiche .cadre{border:1px solid #000;min-height:28mm;padding:2mm;margin:2mm 0}
+.fiche .pied{margin-top:6mm;display:flex;gap:8mm}
+.fiche .pied>div{flex:1}
+@media print{
+ body>*:not(#zone-impression){display:none!important}
+ #zone-impression{display:block}
+ @page{size:A4;margin:14mm}
+ body{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<div id="app"></div>
+<nav id="nav" aria-label="Navigation"></nav>
+<div id="zone-impression"></div>
+<script>
+"use strict";
+
+var SEUIL_MAJ_JOURS = 2;
+var SEUIL_SAUVEGARDE_JOURS = 7;
+var CLASSES_SUGGEREES = ['L1', 'L2', 'L3', 'M1', 'M2'];
+var CODE_MIN = 4;
+
+/* ===================================================================
+   COUCHE 1 : CALCUL (fonctions pures, aucun affichage)
+   =================================================================== */
+// ===== CALCUL =====
+var TYPES_MVT = ['stock', 'seuil', 'archive', 'sortie', 'retour', 'annule', 'annule_retour', 'prolonge', 'transfert', 'constate', 'attribue', 'fusion', 'retrouve', 'repare', 'rebut', 'inventaire'];
+
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function propre(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function cleGroupe(g) { g = g || {}; return norm(g.nom) + '|' + norm(g.classe) + '|' + norm(g.filiere); }
+function entier(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n; }
+function posi(n) { return entier(n) && n > 0 ? n : 0; }
+function finDeJour(d) { var p = String(d).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59).getTime(); }
+function jourLocal(ts) { var d = new Date(ts == null ? Date.now() : ts); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function comparer(a, b) { return (a.ts - b.ts) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
+function dernierTsDe(journal) { var t = 0; journal.forEach(function (m) { if (m && m.ts > t) t = m.ts; }); return t; }
+
+function calculer(materiels, journal, maintenant) {
+  var mats = {}, ordre = [];
+  materiels.forEach(function (m) {
+    mats[m.id] = { id: m.id, nom: m.nom, type: m.type, seuil: (entier(m.seuil) && m.seuil >= 0) ? m.seuil : null, archive: false, stock: 0, ajust: 0, consomme: 0, rebut: 0, tenus: 0, aAttribuer: 0, perdus: 0, abimes: 0 };
+    ordre.push(m.id);
+  });
+  var tri = journal.slice().sort(comparer);
+  var groupes = {}, alias = {}, lots = [], lotsParMvt = {}, allocs = {}, aAttr = [], anomalies = [], evts = {}, retoursDe = {}, nomsVus = {};
+
+  function an(id, texte) { anomalies.push({ id: id, texte: texte }); }
+  function res(k) { var n = 0; while (alias[k] && n < 50) { k = alias[k]; n++; } return k; }
+  function nomMat(id) { return mats[id] ? mats[id].nom : 'matériel inconnu'; }
+  function total(x) { return x.stock + x.ajust - x.consomme - x.rebut; }
+  function sortis(x) { return x.tenus - x.aAttribuer; }
+  function resteDe(x) { return total(x) - sortis(x) - x.perdus; }
+  function assurerGroupe(ident) {
+    ident = ident || {};
+    var k = res(cleGroupe(ident)), g = groupes[k];
+    if (!g) { g = groupes[k] = { cle: k, nom: propre(ident.nom), classe: propre(ident.classe), filiere: propre(ident.filiere), chef: propre(ident.chef), perdus: {} }; }
+    else if (ident.chef) { g.chef = propre(ident.chef); }
+    return g;
+  }
+  function lotsDe(k, mat, conso) {
+    return lots.filter(function (l) { return res(l.gkey) === k && l.mat === mat && l.conso === conso && l.restant > 0; });
+  }
+  function prendre(k, mat, qty, etat, m, constate) {
+    var dispo = lotsDe(k, mat, mats[mat].type === 'consommable'), reste = qty, pris = 0, liste = [], i;
+    for (i = 0; i < dispo.length && reste > 0; i++) {
+      var l = dispo[i], a = Math.min(l.restant, reste);
+      l.restant -= a; reste -= a; pris += a;
+      var ev = { kind: etat, qty: a, ts: m.ts, admin: m.admin, mvt: m.id, constate: !!constate, actif: true };
+      l.evenements.push(ev);
+      liste.push({ lot: l, ev: ev, qty: a, etat: etat });
+    }
+    return { pris: pris, liste: liste };
+  }
+  function effet(x, g, etat, a, s) {
+    if (x.type === 'consommable') { x.consomme -= s * a; return; }
+    x.tenus -= s * a;
+    if (etat === 'abime') x.abimes += s * a;
+    if (etat === 'perdu') { x.perdus += s * a; g.perdus[x.id] = (g.perdus[x.id] || 0) + s * a; }
+  }
+  function nouveauLot(m, i, mat, k, qty, conso, deadline, origine, extra) {
+    var l = { id: m.id + '#' + i, mvt: m.id, mat: mat, gkey: k, qty: qty, restant: qty, conso: conso, deadline: conso ? null : deadline, ts: m.ts, admin: m.admin, signe: !!(m.sig && m.sig.length && m.signataire), origine: origine, evenements: [] };
+    lots.push(l);
+    (lotsParMvt[m.id] = lotsParMvt[m.id] || []).push(l);
+    return l;
+  }
+
+  tri.forEach(function (m) {
+    try {
+      switch (m.type) {
+        case 'stock':
+          if (!mats[m.mat] || !entier(m.delta)) { an(m.id, 'Mouvement de stock illisible.'); break; }
+          mats[m.mat].stock += m.delta;
+          break;
+        case 'seuil':
+          if (!mats[m.mat]) { an(m.id, 'Seuil pour un matériel inconnu.'); break; }
+          mats[m.mat].seuil = (entier(m.seuil) && m.seuil >= 0) ? m.seuil : null;
+          break;
+        case 'archive':
+          if (!mats[m.mat]) break;
+          mats[m.mat].archive = !!m.val;
+          if (m.val && mats[m.mat].tenus > 0) an(m.id, 'Matériel archivé alors qu\'il est encore sorti : ' + nomMat(m.mat) + '.');
+          break;
+        case 'sortie': {
+          var g = assurerGroupe(m.groupe), k = g.cle;
+          lotsParMvt[m.id] = [];
+          (m.lignes || []).forEach(function (li, i) {
+            var x = mats[li.mat], q = posi(li.qty);
+            if (!x || !q) { an(m.id, 'Ligne de prêt illisible.'); return; }
+            var conso = x.type === 'consommable';
+            if (conso) x.consomme += q; else x.tenus += q;
+            nouveauLot(m, i, li.mat, k, q, conso, m.deadline, 'sortie');
+            if (resteDe(x) < 0) an(m.id, 'Reste négatif pour ' + x.nom + ' après ce prêt (' + g.nom + ').');
+          });
+          break;
+        }
+        case 'retour': {
+          var kr = res(m.gkey), gr = groupes[kr];
+          if (!gr) { an(m.id, 'Retour pour un groupe inconnu.'); break; }
+          var al = []; allocs[m.id] = al; evts[m.id] = evts[m.id] || {}; retoursDe[m.id] = kr;
+          (m.lignes || []).forEach(function (li) {
+            var x = mats[li.mat];
+            if (!x) { an(m.id, 'Retour d\'un matériel inconnu.'); return; }
+            [['bon', li.bon], ['abime', li.abime], ['perdu', li.perdu]].forEach(function (p) {
+              var q = posi(p[1]);
+              if (!q) return;
+              if (x.type === 'consommable' && p[0] !== 'bon') { an(m.id, 'Un consommable ne peut être rendu qu\'en bon état : ' + x.nom + '.'); return; }
+              var r = prendre(kr, li.mat, q, p[0], m, false);
+              if (r.pris < q) an(m.id, 'Retour supérieur à ce que le groupe ' + gr.nom + ' détient : ' + x.nom + '.');
+              effet(x, gr, p[0], r.pris, 1);
+              r.liste.forEach(function (e) { al.push(e); });
+            });
+          });
+          break;
+        }
+        case 'annule_retour': {
+          var a2 = allocs[m.ref];
+          if (!a2 || a2.annule) { an(m.id, 'Annulation d\'un retour introuvable ou déjà annulé.'); break; }
+          a2.annule = true;
+          a2.forEach(function (e) {
+            e.lot.restant += e.qty; e.ev.actif = false;
+            effet(mats[e.lot.mat], groupes[res(e.lot.gkey)], e.etat, e.qty, -1);
+          });
+          evts[m.ref] = evts[m.ref] || {};
+          evts[m.ref].annule = { admin: m.admin, ts: m.ts };
+          break;
+        }
+        case 'annule': {
+          var ls = (lotsParMvt[m.ref] || []).filter(function (l) { return (!m.mat || l.mat === m.mat) && l.restant > 0; });
+          if (!ls.length) { an(m.id, 'Annulation sans matériel restant à annuler (retour déjà fait ?).'); break; }
+          ls.forEach(function (l) {
+            var a = l.restant, x = mats[l.mat];
+            l.restant = 0;
+            if (x.type === 'consommable') x.consomme -= a; else x.tenus -= a;
+            l.evenements.push({ kind: 'annule', qty: a, ts: m.ts, admin: m.admin, mvt: m.id, actif: true });
+          });
+          break;
+        }
+        case 'prolonge': {
+          var kp = res(m.gkey);
+          if (!groupes[kp] || !m.deadline) { an(m.id, 'Prolongation illisible.'); break; }
+          lots.forEach(function (l) { if (res(l.gkey) === kp && !l.conso && l.restant > 0) l.deadline = m.deadline; });
+          break;
+        }
+        case 'transfert': {
+          var de = res(m.de), to = assurerGroupe(m.vers);
+          if (!groupes[de]) { an(m.id, 'Transfert depuis un groupe inconnu.'); break; }
+          if (to.cle === de) { an(m.id, 'Transfert vers le même groupe.'); break; }
+          lotsParMvt[m.id] = [];
+          (m.lignes || []).forEach(function (li, i) {
+            var x = mats[li.mat], q = posi(li.qty);
+            if (!x || !q || x.type === 'consommable') { an(m.id, 'Ligne de transfert illisible.'); return; }
+            var r = prendre(de, li.mat, q, 'transfere', m, false);
+            r.liste.forEach(function (e) { e.ev.vers = to.cle; });
+            if (r.pris < q) an(m.id, 'Transfert supérieur à ce que le groupe détient : ' + x.nom + '.');
+            if (r.pris > 0) nouveauLot(m, i, li.mat, to.cle, r.pris, false, m.deadline, 'transfert');
+          });
+          break;
+        }
+        case 'constate': {
+          var x3 = mats[m.mat], q3 = posi(m.qty), et = m.etat === 'abime' ? 'abime' : 'bon';
+          if (!x3 || !q3 || x3.type === 'consommable') { an(m.id, 'Retour constaté illisible.'); break; }
+          var pris3 = 0;
+          if (m.gkey) {
+            var k3 = res(m.gkey), g3 = groupes[k3];
+            if (!g3) { an(m.id, 'Retour constaté pour un groupe inconnu.'); }
+            else {
+              var r3 = prendre(k3, m.mat, q3, et, m, true);
+              pris3 = r3.pris;
+              x3.tenus -= pris3;
+              if (et === 'abime') x3.abimes += pris3;
+              if (pris3 < q3) an(m.id, 'Retour constaté supérieur à ce que le groupe ' + g3.nom + ' détient : ' + x3.nom + '.');
+            }
+          }
+          var rest3 = q3 - pris3;
+          if (rest3 > 0) {
+            x3.aAttribuer += rest3;
+            if (et === 'abime') x3.abimes += rest3;
+            aAttr.push({ id: m.id, mat: m.mat, qty: q3, restant: rest3, etat: et, ts: m.ts, admin: m.admin });
+          }
+          break;
+        }
+        case 'attribue': {
+          var ent = aAttr.filter(function (e) { return e.id === m.ref && e.restant > 0; })[0];
+          var k4 = res(m.gkey);
+          if (!ent || !groupes[k4]) { an(m.id, 'Attribution impossible : retour constaté introuvable ou déjà attribué.'); break; }
+          var x4 = mats[ent.mat];
+          var r4 = prendre(k4, ent.mat, ent.restant, ent.etat, { id: m.id, ts: m.ts, admin: m.admin }, true);
+          x4.tenus -= r4.pris; x4.aAttribuer -= r4.pris; ent.restant -= r4.pris;
+          if (ent.restant > 0) an(m.id, 'Le groupe ' + groupes[k4].nom + ' ne détient pas tout ce matériel attribué : ' + x4.nom + '.');
+          break;
+        }
+        case 'fusion': {
+          var f = res(m.de), t = res(m.vers);
+          if (!groupes[f] || !groupes[t] || f === t) { an(m.id, 'Fusion de groupes impossible.'); break; }
+          Object.keys(groupes[f].perdus).forEach(function (mid) { groupes[t].perdus[mid] = (groupes[t].perdus[mid] || 0) + groupes[f].perdus[mid]; });
+          groupes[f].perdus = {};
+          alias[f] = t;
+          break;
+        }
+        case 'retrouve': {
+          var kq = res(m.gkey), gq = groupes[kq], xq = mats[m.mat], qq = posi(m.qty);
+          if (!gq || !xq || !qq) { an(m.id, 'Matériel retrouvé illisible.'); break; }
+          var dispo = gq.perdus[m.mat] || 0, aq = Math.min(dispo, qq);
+          if (aq < qq) an(m.id, 'Retrouvé supérieur aux pertes du groupe ' + gq.nom + ' : ' + xq.nom + '.');
+          gq.perdus[m.mat] = dispo - aq; xq.perdus -= aq;
+          break;
+        }
+        case 'repare':
+        case 'rebut': {
+          var xr = mats[m.mat], qr = posi(m.qty);
+          if (!xr || !qr) { an(m.id, 'Mouvement illisible.'); break; }
+          var ar = Math.min(xr.abimes, qr);
+          if (ar < qr) an(m.id, 'Plus d\'abîmés déclarés que d\'abîmés connus : ' + xr.nom + '.');
+          xr.abimes -= ar;
+          if (m.type === 'rebut') xr.rebut += ar;
+          break;
+        }
+        case 'inventaire': {
+          var xi = mats[m.mat];
+          if (!xi || !entier(m.compte) || m.compte < 0) { an(m.id, 'Inventaire illisible.'); break; }
+          var avant = resteDe(xi), ecart = m.compte - avant;
+          xi.ajust += ecart;
+          evts[m.id] = { avant: avant, ecart: ecart };
+          break;
+        }
+        default:
+          an(m.id, 'Mouvement de type inconnu.');
+      }
+    } catch (err) {
+      an(m.id, 'Mouvement illisible.');
+    }
+  });
+
+  var maintenantJour = maintenant;
+  lots.forEach(function (l) {
+    var s = { bon: 0, abime: 0, perdu: 0, annule: 0, transfere: 0 };
+    l.evenements.forEach(function (e) { if (e.actif) s[e.kind] = (s[e.kind] || 0) + e.qty; });
+    l.bon = s.bon; l.abime = s.abime; l.perdu = s.perdu; l.annule = s.annule; l.transfere = s.transfere;
+    var fin = l.deadline ? finDeJour(l.deadline) : null;
+    l.enRetard = !l.conso && l.restant > 0 && fin !== null && fin < maintenantJour;
+    l.retardIncertain = l.evenements.some(function (e) { return e.actif && e.constate && fin !== null && e.ts > fin; });
+  });
+
+  var listeGroupes = [];
+  Object.keys(groupes).forEach(function (k) {
+    if (alias[k]) return;
+    var g = groupes[k];
+    var gl = lots.filter(function (l) { return res(l.gkey) === k; });
+    var ouverts = gl.filter(function (l) { return !l.conso && l.restant > 0; });
+    var agg = {}, aggC = {}, ordreL = [], ordreC = [];
+    ouverts.forEach(function (l) { if (!agg[l.mat]) { agg[l.mat] = 0; ordreL.push(l.mat); } agg[l.mat] += l.restant; });
+    gl.filter(function (l) { return l.conso && l.restant > 0; }).forEach(function (l) { if (!aggC[l.mat]) { aggC[l.mat] = 0; ordreC.push(l.mat); } aggC[l.mat] += l.restant; });
+    var lignes = ordreL.map(function (id) { return { mat: id, nom: nomMat(id), qty: agg[id] }; });
+    var conso = ordreC.map(function (id) { return { mat: id, nom: nomMat(id), qty: aggC[id] }; });
+    var perdus = [];
+    Object.keys(g.perdus).forEach(function (id) {
+      if (g.perdus[id] > 0) perdus.push({ mat: id, nom: nomMat(id), qty: g.perdus[id] });
+      if (g.perdus[id] < 0) an(null, 'Pertes négatives pour le groupe ' + g.nom + ' (' + nomMat(id) + ') : un mouvement est incohérent.');
+    });
+    var prets = {}, ordreP = [];
+    ouverts.forEach(function (l) {
+      if (!prets[l.mvt]) { prets[l.mvt] = { mvt: l.mvt, ts: l.ts, lignes: [] }; ordreP.push(l.mvt); }
+      prets[l.mvt].lignes.push({ mat: l.mat, nom: nomMat(l.mat), restant: l.restant, qty: l.qty });
+    });
+    var dl = null;
+    ouverts.forEach(function (l) { if (l.deadline && (dl === null || l.deadline < dl)) dl = l.deadline; });
+    var sigMvt = null, tsSig = -1;
+    gl.forEach(function (l) { if (l.signe && l.ts >= tsSig) { tsSig = l.ts; sigMvt = l.mvt; } });
+    var pieces = 0;
+    lignes.forEach(function (l) { pieces += l.qty; });
+    var retours = Object.keys(retoursDe).filter(function (id) { return res(retoursDe[id]) === k; }).sort().reverse();
+    listeGroupes.push({
+      cle: k, nom: g.nom, classe: g.classe, filiere: g.filiere, chef: g.chef, lignes: lignes, conso: conso, perdus: perdus,
+      prets: ordreP.map(function (id) { return prets[id]; }), deadline: dl,
+      retard: ouverts.some(function (l) { return l.enRetard; }), retardIncertain: gl.some(function (l) { return l.retardIncertain; }),
+      sigMvt: sigMvt, nbPieces: pieces, nbMateriels: lignes.length, retours: retours,
+      aMateriel: lignes.length > 0, aPerdu: perdus.length > 0
+    });
+  });
+  listeGroupes.sort(function (a, b) {
+    return (b.retard - a.retard) || (b.aMateriel - a.aMateriel) ||
+      String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')) || a.nom.localeCompare(b.nom);
+  });
+  var groupesParCle = {};
+  listeGroupes.forEach(function (g) { groupesParCle[g.cle] = g; });
+
+  var aAttribuer = aAttr.filter(function (e) { return e.restant > 0; });
+  aAttribuer.forEach(function (e) {
+    an(e.id, 'Retour constaté non attribué : ' + e.restant + ' × ' + nomMat(e.mat) + ' (écart à expliquer).');
+  });
+
+  var matsOut = ordre.map(function (id) {
+    var x = mats[id], reste = resteDe(x), tot = total(x);
+    var nk = norm(x.nom);
+    if (nomsVus[nk]) an(null, 'Deux matériels portent le même nom : ' + x.nom + '.');
+    nomsVus[nk] = true;
+    if (reste < 0) an(null, 'Reste négatif pour ' + x.nom + ' (' + reste + ').');
+    if (x.tenus < 0 || x.abimes < 0 || x.perdus < 0 || sortis(x) < 0) an(null, 'Compteur négatif pour ' + x.nom + ' : un mouvement est incohérent.');
+    return {
+      id: id, nom: x.nom, type: x.type, seuil: x.seuil, archive: x.archive, total: tot, sortis: sortis(x), perdus: x.perdus,
+      abimes: x.abimes, reste: reste, consomme: x.consomme, aAttribuer: x.aAttribuer, tenus: x.tenus,
+      negatif: reste < 0, alerte: x.type === 'consommable' && x.seuil !== null && reste <= x.seuil
+    };
+  });
+  matsOut.sort(function (a, b) { return norm(a.nom).localeCompare(norm(b.nom)); });
+  var matsParId = {};
+  matsOut.forEach(function (m) { matsParId[m.id] = m; });
+
+  return {
+    mats: matsOut, matsParId: matsParId, groupes: listeGroupes, groupesParCle: groupesParCle, lots: lots, lotsParMvt: lotsParMvt,
+    aAttribuer: aAttribuer, anomalies: anomalies, evts: evts, dernierTs: dernierTsDe(journal), resoudre: res
+  };
+}
+
+function fusionnerDonnees(base, pkg) {
+  var idsM = {}, idsJ = {}, mat = base.materiels.slice(), jr = base.journal.slice();
+  var aj = 0, dou = 0, inv = 0, ajM = 0;
+  mat.forEach(function (m) { idsM[m.id] = 1; });
+  jr.forEach(function (m) { idsJ[m.id] = 1; });
+  (pkg.materiels || []).forEach(function (m) {
+    if (!m || typeof m.id !== 'string' || typeof m.nom !== 'string' || (m.type !== 'revient' && m.type !== 'consommable')) { inv++; return; }
+    if (idsM[m.id]) return;
+    idsM[m.id] = 1; mat.push(m); ajM++;
+  });
+  (pkg.journal || []).forEach(function (m) {
+    if (!m || typeof m.id !== 'string' || typeof m.ts !== 'number' || !isFinite(m.ts) || TYPES_MVT.indexOf(m.type) < 0) { inv++; return; }
+    if (idsJ[m.id]) { dou++; return; }
+    idsJ[m.id] = 1; jr.push(m); aj++;
+  });
+  jr.sort(comparer);
+  return { donnees: { materiels: mat, journal: jr }, ajoutes: aj, doublons: dou, invalides: inv, materielsAjoutes: ajM };
+}
+
+function csvCell(v) {
+  var s = String(v == null ? '' : v);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function construireCsv(R, fmtDH, fmtDate) {
+  var cols = ['Date sortie', 'Date retour', 'Groupe', 'Classe', 'Filière', 'Chef de groupe', 'Matériel', 'Quantité', 'État', 'Admin', 'Signé', 'Statut', 'Admin retour'];
+  var lignes = [cols];
+  var lots = R.lots.slice().sort(function (a, b) { return a.ts - b.ts; });
+  lots.forEach(function (l) {
+    var g = R.groupesParCle[R.resoudre(l.gkey)] || { nom: '', classe: '', filiere: '', chef: '' };
+    var m = R.matsParId[l.mat];
+    function ligne(dateRet, qty, etat, statut, adminRet) {
+      lignes.push([fmtDH(l.ts), dateRet, g.nom, g.classe, g.filiere, g.chef, m ? m.nom : '', qty, etat, l.admin, l.signe ? 'oui' : 'non', statut, adminRet || '']);
+    }
+    var libEtat = { bon: 'bon', abime: 'abîmé', perdu: 'perdu' };
+    l.evenements.forEach(function (e) {
+      if (!e.actif) return;
+      var d = e.constate ? 'constaté le ' + fmtDate(e.ts) : fmtDH(e.ts);
+      if (e.kind === 'annule') ligne(d, e.qty, '', 'annulé', e.admin);
+      else if (e.kind === 'transfere') ligne(d, e.qty, '', 'transféré', e.admin);
+      else if (l.conso) ligne(d, e.qty, 'bon', 'remis en stock', e.admin);
+      else ligne(d, e.qty, libEtat[e.kind], e.kind === 'perdu' ? 'perdu' : (e.constate ? 'rendu (constaté)' : 'rendu'), e.admin);
+    });
+    if (l.conso) {
+      var conso = l.qty - l.bon - l.annule;
+      if (conso > 0) ligne('', conso, '', 'consommé');
+    } else if (l.restant > 0) {
+      ligne('', l.restant, '', l.enRetard ? 'en retard' : 'sorti');
+    }
+  });
+  return lignes.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
+}
+// ===== FIN CALCUL =====
+
+/* ===================================================================
+   STOCKAGE LOCAL
+   =================================================================== */
+var K_DONNEES = 'suivi_donnees', K_ADMINS = 'suivi_admins', K_META = 'suivi_meta';
+var memoire = {}, stockageOk = true;
+function lire(k, def) {
+  try {
+    var v = localStorage.getItem(k);
+    if (v === null) return (k in memoire) ? memoire[k] : def;
+    return JSON.parse(v);
+  } catch (e) { stockageOk = false; return (k in memoire) ? memoire[k] : def; }
+}
+function ecrire(k, v) {
+  memoire[k] = v;
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { stockageOk = false; }
+}
+function effacerTout() {
+  memoire = {};
+  try { localStorage.removeItem(K_DONNEES); localStorage.removeItem(K_ADMINS); localStorage.removeItem(K_META); } catch (e) { stockageOk = false; }
+}
+
+var donnees = lire(K_DONNEES, null);
+if (!donnees || !Array.isArray(donnees.materiels) || !Array.isArray(donnees.journal)) donnees = { materiels: [], journal: [] };
+var admins = lire(K_ADMINS, []);
+if (!Array.isArray(admins)) admins = [];
+var meta = lire(K_META, {});
+if (!meta || typeof meta !== 'object') meta = {};
+var session = null;
+var R = null;
+var ui = { onglet: 'preter', groupe: null, panneau: null, ouvert: {}, matOuvert: null, apres: null, csv: null, exportTexte: null, majResultat: null };
+var seq = 0;
+
+function sauverDonnees() { ecrire(K_DONNEES, donnees); }
+function sauverMeta() { ecrire(K_META, meta); }
+function sauverAdmins() { ecrire(K_ADMINS, admins); }
+
+/* ===================================================================
+   OUTILS
+   =================================================================== */
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmtDate(ts) { var d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function fmtHeure(ts) { var d = new Date(ts); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function fmtDH(ts) { return fmtDate(ts) + ' ' + fmtHeure(ts); }
+function fmtJour(s) { if (!s) return ''; var p = String(s).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function joursDepuis(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 86400000)); }
+function ilYa(ts) { var j = joursDepuis(ts); return j === 0 ? "aujourd'hui" : (j === 1 ? 'il y a 1 jour' : 'il y a ' + j + ' jours'); }
+function estAdmin() { return !!session && meta.role === 'admin'; }
+function pad36(n, l) { var s = n.toString(36); while (s.length < l) s = '0' + s; return s; }
+function aleatoire(n) { var s = ''; while (s.length < n) s += Math.floor(Math.random() * 36).toString(36); return s; }
+function nouvelId(ts) { seq = (seq + 1) % 1296; return pad36(ts, 9) + pad36(seq, 2) + '-' + aleatoire(5); }
+function nomMatR(id) { return R.matsParId[id] ? R.matsParId[id].nom : 'matériel inconnu'; }
+function libGroupe(g) { return g ? g.nom + ' (' + g.classe + ', ' + g.filiere + ')' : 'groupe inconnu'; }
+function libCle(cle) { return libGroupe(R.groupesParCle[R.resoudre(cle)]); }
+function entierSaisi(v) { var t = String(v == null ? '' : v).trim(); if (t === '' || !/^\d+$/.test(t)) return null; return parseInt(t, 10); }
+
+function empreinte(code, sel) {
+  var s = sel + ':' + code, h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch;
+  for (i = 0; i < s.length; i++) { ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+function versBase64(s) {
+  var b = new TextEncoder().encode(s), bin = '', i;
+  for (i = 0; i < b.length; i += 8192) bin += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+  return btoa(bin);
+}
+function deBase64(s) {
+  var bin = atob(s), b = new Uint8Array(bin.length), i;
+  for (i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+function creerExport() {
+  return 'SUIVI1:' + versBase64(JSON.stringify({ v: 1, exportedAt: Date.now(), materiels: donnees.materiels, journal: donnees.journal })) + ':FIN';
+}
+function lireExport(txt) {
+  var mm = /SUIVI1:([A-Za-z0-9+\/=\s]+):FIN/.exec(String(txt || ''));
+  if (!mm) return { erreur: 'Texte incomplet : copiez tout le message, de « SUIVI1: » jusqu\'à « :FIN ».' };
+  try {
+    var pkg = JSON.parse(deBase64(mm[1].replace(/\s+/g, '')));
+    if (!pkg || !Array.isArray(pkg.materiels) || !Array.isArray(pkg.journal)) throw new Error('x');
+    return { pkg: pkg };
+  } catch (e) { return { erreur: 'Texte illisible : il a peut-être été coupé pendant l\'envoi.' }; }
+}
+function appliquerImport(txt) {
+  var l = lireExport(txt);
+  if (l.erreur) return { erreur: l.erreur };
+  var avant = calculer(donnees.materiels, donnees.journal, Date.now()).anomalies.length;
+  var f = fusionnerDonnees(donnees, l.pkg);
+  donnees = f.donnees;
+  sauverDonnees();
+  if (typeof l.pkg.exportedAt === 'number') {
+    meta.dateMaj = Math.max(meta.dateMaj || 0, l.pkg.exportedAt);
+    sauverMeta();
+  }
+  var apres = calculer(donnees.materiels, donnees.journal, Date.now()).anomalies.length;
+  return { ajoutes: f.ajoutes, doublons: f.doublons, invalides: f.invalides, materiels: f.materielsAjoutes, nouvelles: Math.max(0, apres - avant) };
+}
+
+/* ===================================================================
+   MESSAGES
+   =================================================================== */
+var msgCourant = null;
+function dire(t, k) { msgCourant = t ? { t: t, k: k || 'err' } : null; majMsg(); if (t && k !== 'bon') { var m = $('#msg'); if (m && m.scrollIntoView) { try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { } } } }
+function majMsg() {
+  var el = $('#msg');
+  if (!el) return;
+  el.innerHTML = msgCourant ? '<div class="m ' + (msgCourant.k === 'bon' ? 'bon' : 'err') + '" role="alert"><span>' + esc(msgCourant.t) + '</span><button data-a="fermerMsg">OK</button></div>' : '';
+}
+
+/* ===================================================================
+   ÉCRITURE DES MOUVEMENTS (seule porte d'entrée vers le journal)
+   =================================================================== */
+function enregistrer(lot, nouveauMateriel) {
+  if (!estAdmin()) { dire('Seul un administrateur peut enregistrer.'); return null; }
+  var now = Date.now();
+  if (now < dernierTsDe(donnees.journal)) {
+    dire('L\'horloge du téléphone est en retard sur le dernier mouvement connu : corrigez la date et l\'heure avant d\'enregistrer.');
+    return null;
+  }
+  var liste = Array.isArray(lot) ? lot : [lot];
+  liste.forEach(function (m) { m.id = nouvelId(now); m.ts = now; m.admin = session.nom; donnees.journal.push(m); });
+  if (nouveauMateriel) donnees.materiels.push(nouveauMateriel);
+  sauverDonnees();
+  return liste[0];
+}
+
+/* ===================================================================
+   FORMULAIRES EN COURS (en mémoire)
+   =================================================================== */
+function nouveauPret() { return { nom: '', classe: '', filiere: '', chef: '', deadline: '', sel: {}, signataire: '', sig: [] }; }
+var pret = nouveauPret();
+var transfert = nouveauPret();
+var stores = { pret: pret, transfert: transfert };
+var retourSt = {};
+function reinitPret() { pret = nouveauPret(); stores.pret = pret; }
+function reinitTransfert() { transfert = nouveauPret(); stores.transfert = transfert; }
+
+/* ===================================================================
+   AFFICHAGE : ÉCRANS GÉNÉRAUX
+   =================================================================== */
+var app = null;
+function appliquerTheme() {
+  var t = meta.theme;
+  if (!t) { t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  document.documentElement.setAttribute('data-theme', t);
+}
+
+function render() {
+  var y = window.scrollY;
+  R = calculer(donnees.materiels, donnees.journal, Date.now());
+  var h = '', nav = '';
+  appliquerTheme();
+  if (!meta.role) h = ecranRole();
+  else if (meta.role === 'admin' && !session) h = ecranConnexion();
+  else {
+    h = entete() + vueCourante();
+    nav = ['preter', 'groupes', 'stock'].map(function (o) {
+      var lib = { preter: 'PRÊTER', groupes: 'GROUPES', stock: 'STOCK' }[o];
+      return '<button class="' + (ui.onglet === o ? 'actif' : '') + '" data-a="onglet" data-v="' + o + '">' + lib + '</button>';
+    }).join('');
+  }
+  app.innerHTML = h;
+  $('#nav').innerHTML = nav;
+  $('#nav').style.display = nav ? 'flex' : 'none';
+  majMsg();
+  lier();
+  window.scrollTo(0, y);
+}
+
+function ecranRole() {
+  return '<h1>Suivi du matériel</h1><p class="mut">Université Omar Bongo, agronomie</p>' +
+    '<div class="aide">Premier lancement : l\'outil est vide. Choisissez ce que vous faites.<br>Administrateur : vous enregistrez les prêts et le stock. Consultation : vous lisez seulement.</div>' +
+    '<button class="gros pri" data-a="role" data-v="admin">Je gère le matériel</button>' +
+    '<button class="gros" data-a="role" data-v="consult">Je consulte</button>' +
+    (stockageOk ? '' : '<div class="aide">Cet appareil refuse l\'enregistrement local : les données seront perdues à la fermeture.</div>');
+}
+
+function ecranConnexion() {
+  var h = '<h1>Je gère le matériel</h1>';
+  if (!admins.length) {
+    h += '<div class="aide">Aucun administrateur sur cet appareil. Créez le vôtre : un nom et un code de ' + CODE_MIN + ' chiffres minimum. Si un autre administrateur existe déjà, collez d\'abord sa sauvegarde ci-dessous.</div>' +
+      '<div class="carte"><label for="c-sauv">Sauvegarde à reprendre (facultatif)</label><textarea id="c-sauv" placeholder="Collez ici le texte de sauvegarde"></textarea>' +
+      '<label for="c-nom">Votre nom</label><input id="c-nom" autocomplete="off">' +
+      '<label for="c-code">Votre code (chiffres)</label><input id="c-code" type="password" inputmode="numeric" autocomplete="off">' +
+      '<label for="c-code2">Répétez le code</label><input id="c-code2" type="password" inputmode="numeric" autocomplete="off">' +
+      '<button class="gros pri" data-a="creerAdmin">Créer et commencer</button></div>';
+  } else {
+    h += '<div class="carte"><label for="l-admin">Administrateur</label><select id="l-admin">' +
+      admins.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nom) + '</option>'; }).join('') + '</select>' +
+      '<label for="l-code">Code</label><input id="l-code" type="password" inputmode="numeric" autocomplete="off">' +
+      '<button class="gros pri" data-a="connexion">Entrer</button></div>' +
+      '<div class="carte"><b>Code oublié ?</b><p class="mut">La réinitialisation efface TOUTES les données de cet appareil (matériel, historique, codes). Reprenez ensuite une sauvegarde reçue d\'un autre administrateur.</p>' +
+      '<button data-a="resetCode" data-cl="Appuyez encore : tout effacer sur cet appareil">Code oublié : effacer cet appareil</button></div>';
+  }
+  h += '<button data-a="role" data-v="">← Retour au choix du début</button>';
+  return h;
+}
+
+function entete() {
+  var h = '<div class="haut"><h1>Suivi du matériel</h1><div class="rang"><button data-a="theme">Clair / Sombre</button><button data-a="changerRole">Changer</button></div></div>';
+  h += '<p class="mut">' + (estAdmin() ? 'Administrateur : <b>' + esc(session.nom) + '</b>' : 'Mode consultation (lecture seule)') + '</p>';
+  if (estAdmin()) {
+    if (!meta.derniereSauvegarde) h += '<div class="aide">Aucune sauvegarde envoyée. Dans STOCK, section « Exporter », envoyez-vous le texte (WhatsApp).</div>';
+    else if (joursDepuis(meta.derniereSauvegarde) >= SEUIL_SAUVEGARDE_JOURS) h += '<div class="aide">Dernière sauvegarde envoyée ' + ilYa(meta.derniereSauvegarde) + ' : pensez à en envoyer une nouvelle (STOCK, « Exporter »).</div>';
+    else h += '<p class="mut">Dernière sauvegarde envoyée ' + ilYa(meta.derniereSauvegarde) + '.</p>';
+  } else {
+    if (!meta.dateMaj) h += '<div class="aide">Aucune mise à jour reçue. Dans STOCK, ouvrez « Mettre à jour » et collez le texte envoyé par l\'administrateur.</div>';
+    else if (joursDepuis(meta.dateMaj) >= SEUIL_MAJ_JOURS) h += '<div class="aide verif">Données anciennes : mise à jour du ' + fmtDH(meta.dateMaj) + ' (' + ilYa(meta.dateMaj) + '). Demandez un nouvel export.</div>';
+    else h += '<p class="mut">Données mises à jour le ' + fmtDH(meta.dateMaj) + ' (' + ilYa(meta.dateMaj) + ').</p>';
+  }
+  if (!stockageOk) h += '<div class="aide verif">Cet appareil refuse l\'enregistrement local : exportez souvent pour ne rien perdre.</div>';
+  if (R.anomalies.length) {
+    h += '<details class="verifb" data-k="verif"' + (ui.ouvert.verif ? ' open' : '') + '><summary class="verif">À VÉRIFIER (' + R.anomalies.length + ')</summary>' +
+      R.anomalies.map(function (a) { return '<p>• ' + esc(a.texte) + '</p>'; }).join('') +
+      '<p class="mut">Rien n\'a été corrigé automatiquement. Vérifiez avec le registre papier.</p></details>';
+  }
+  return h;
+}
+
+function vueCourante() {
+  if (ui.onglet === 'preter') return vuePreter();
+  if (ui.onglet === 'groupes') return vueGroupes();
+  return vueStock();
+}
+
+function apresHtml() {
+  if (!ui.apres) return '';
+  return '<div class="carte ok"><b>' + esc(ui.apres.texte) + '</b><div class="rang"><button class="pri" data-a="imprimer" data-k="' + ui.apres.kind + '" data-id="' + esc(ui.apres.id) + '">' + (ui.apres.kind === 'retour' ? 'Imprimer la fiche de retour' : 'Imprimer la fiche') + '</button><button data-a="fermerApres">Fermer</button></div></div>';
+}
+
+/* ===================================================================
+   AFFICHAGE : COMPOSANTS
+   =================================================================== */
+function datalists() {
+  var noms = {}, fil = {}, ln = [], lf = [];
+  R.groupes.forEach(function (g) {
+    if (!noms[norm(g.nom)]) { noms[norm(g.nom)] = 1; ln.push(g.nom); }
+    if (!fil[norm(g.filiere)]) { fil[norm(g.filiere)] = 1; lf.push(g.filiere); }
+  });
+  return '<datalist id="dl-noms">' + ln.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    '<datalist id="dl-filieres">' + lf.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    '<datalist id="dl-classes">' + CLASSES_SUGGEREES.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+}
+function champsIdentite(nomSt, st) {
+  function ch(f, lib, liste) {
+    return '<label for="id-' + nomSt + '-' + f + '">' + lib + '</label><input id="id-' + nomSt + '-' + f + '" data-i="id" data-st="' + nomSt + '" data-f="' + f + '" autocomplete="off"' + (liste ? ' list="' + liste + '"' : '') + ' value="' + esc(st[f]) + '">';
+  }
+  return ch('nom', 'Nom du groupe', 'dl-noms') + ch('classe', 'Classe', 'dl-classes') + ch('filiere', 'Filière', 'dl-filieres') + ch('chef', 'Chef de groupe');
+}
+function verifIdentite(st) {
+  if (!propre(st.nom)) return 'Écrivez le nom du groupe.';
+  if (!propre(st.classe)) return 'Écrivez la classe du groupe.';
+  if (!propre(st.filiere)) return 'Écrivez la filière du groupe.';
+  if (!propre(st.chef)) return 'Écrivez le nom du chef de groupe.';
+  return '';
+}
+
+function itemsSel(nomSt) {
+  if (nomSt === 'pret') return R.mats.filter(function (m) { return !m.archive; }).map(function (m) { return { id: m.id, nom: m.nom, type: m.type, max: Math.max(0, m.reste), base: m.reste }; });
+  var g = R.groupesParCle[ui.groupe];
+  if (!g) return [];
+  return g.lignes.map(function (l) { return { id: l.mat, nom: l.nom, type: 'revient', max: l.qty, base: l.qty }; });
+}
+function txtCalc(it, q) { return 'Disponible ' + it.base + ' − choisi ' + q + ' = restera ' + (it.base - q); }
+function htmlSel(nomSt) {
+  var st = stores[nomSt], items = itemsSel(nomSt);
+  if (!items.length) return '<p class="aide">Rien à choisir.</p>';
+  return items.map(function (it) {
+    var q = st.sel[it.id], on = q !== undefined;
+    var h = '<div class="lg"><label class="coche"><input type="checkbox" data-ch="sel" data-st="' + nomSt + '" data-id="' + esc(it.id) + '"' + (on ? ' checked' : '') + (it.max < 1 ? ' disabled' : '') + '> <span><b>' + esc(it.nom) + '</b> <span class="tag">' + (it.type === 'consommable' ? 'consommable' : 'revient') + '</span></span></label>';
+    if (it.max < 1) h += '<div class="calc verif">' + (it.base < 0 ? 'À VÉRIFIER : reste négatif (' + it.base + ')' : 'Plus rien de disponible') + '</div>';
+    else if (!on) h += '<div class="calc mut">Disponible : ' + it.base + '</div>';
+    else {
+      h += '<div class="rang"><button data-a="selMoins" data-st="' + nomSt + '" data-id="' + esc(it.id) + '" aria-label="Moins">−</button>' +
+        '<input type="number" min="1" max="' + it.max + '" inputmode="numeric" data-i="selqty" data-st="' + nomSt + '" data-id="' + esc(it.id) + '" value="' + q + '">' +
+        '<button data-a="selPlus" data-st="' + nomSt + '" data-id="' + esc(it.id) + '" aria-label="Plus">+</button></div>' +
+        '<div class="calc" id="sc-' + nomSt + '-' + esc(it.id) + '">' + txtCalc(it, q) + '</div>';
+      if (it.type === 'consommable') h += '<div class="mut"><small>Consommable : retiré du stock définitivement, sans date limite.</small></div>';
+    }
+    return h + '</div>';
+  }).join('');
+}
+function majSel(nomSt) { var b = document.getElementById('box-' + nomSt); if (b) b.innerHTML = htmlSel(nomSt); }
+
+function htmlSignature(nomSt, st) {
+  return '<canvas class="sig" id="sig-' + nomSt + '" width="300" height="140" aria-label="Zone de signature"></canvas>' +
+    '<div class="rang"><button data-a="sigEff" data-st="' + nomSt + '">Effacer</button></div>' +
+    '<label for="sg-' + nomSt + '">Signé par (le chef ou un autre membre du groupe)</label><input id="sg-' + nomSt + '" data-i="signataire" data-st="' + nomSt + '" autocomplete="off" value="' + esc(st.signataire) + '">';
+}
+function svgSig(sig) {
+  if (!sig || !sig.length) return '';
+  return '<svg class="sigsvg" viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">' + sig.map(function (s) {
+    var pts = String(s);
+    if (pts.indexOf(' ') < 0) pts = pts + ' ' + pts;
+    return '<polyline fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + esc(pts) + '"/>';
+  }).join('') + '</svg>';
+}
+function monterSig(nomSt) {
+  var st = stores[nomSt], c = document.getElementById('sig-' + nomSt);
+  if (!c) return;
+  var ctx = c.getContext ? c.getContext('2d') : null, tr = null;
+  if (ctx) {
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.fillStyle = '#000';
+    st.sig.forEach(function (s) {
+      var pts = s.split(' ').map(function (p) { return p.split(',').map(Number); });
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+      if (pts.length === 1) ctx.lineTo(pts[0][0] + 0.1, pts[0][1]);
+      ctx.stroke();
+    });
+  }
+  function pt(e) { var r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * c.width / r.width), Math.round((e.clientY - r.top) * c.height / r.height)]; }
+  c.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { c.setPointerCapture(e.pointerId); } catch (x) { }
+    tr = [pt(e)];
+    if (ctx) { ctx.beginPath(); ctx.moveTo(tr[0][0], tr[0][1]); ctx.lineTo(tr[0][0] + 0.1, tr[0][1]); ctx.stroke(); }
+  });
+  c.addEventListener('pointermove', function (e) {
+    if (!tr) return;
+    e.preventDefault();
+    var p = pt(e), l = tr[tr.length - 1];
+    if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) < 3) return;
+    if (ctx) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+    tr.push(p);
+  });
+  function fin() { if (tr) { st.sig.push(tr.map(function (q) { return q[0] + ',' + q[1]; }).join(' ')); tr = null; } }
+  c.addEventListener('pointerup', fin);
+  c.addEventListener('pointercancel', fin);
+  c.addEventListener('pointerleave', fin);
+}
+
+/* ===================================================================
+   AFFICHAGE : PRÊTER
+   =================================================================== */
+function vuePreter() {
+  if (!estAdmin()) return '<div class="aide">Mode consultation : seul un administrateur peut enregistrer un prêt. Pour voir qui a quoi, ouvrez GROUPES. Pour voir le stock, ouvrez STOCK.</div>';
+  var actifs = R.mats.filter(function (m) { return !m.archive; });
+  var h = apresHtml();
+  if (!actifs.length) return h + '<div class="aide">Aucun matériel pour le moment. Ouvrez l\'onglet STOCK et ajoutez d\'abord chaque matériel avec sa quantité réelle.</div>';
+  h += datalists();
+  h += '<div class="carte"><h2>1. Le groupe</h2>' + champsIdentite('pret', pret) + '</div>';
+  h += '<div class="carte"><h2>2. Date limite de retour</h2><input type="date" id="p-dl" data-i="deadline" data-st="pret" min="' + jourLocal() + '" value="' + esc(pret.deadline) + '"><p class="mut"><small>Inutile si vous ne donnez que des consommables.</small></p></div>';
+  h += '<div class="carte"><h2>3. Matériel donné</h2><p class="mut">Cochez le matériel, puis réglez la quantité.</p><div id="box-pret">' + htmlSel('pret') + '</div></div>';
+  h += '<div class="carte"><h2>4. Signature du chef</h2><p class="mut">Le chef signe avec le doigt dans le cadre blanc.</p>' + htmlSignature('pret', pret) + '</div>';
+  h += '<button class="gros pri" data-a="validerPret">Valider</button>';
+  return h;
+}
+
+function validerPret() {
+  var e = verifIdentite(pret);
+  if (e) return dire(e);
+  var lignes = [], aRevient = false, err = '';
+  itemsSel('pret').forEach(function (it) {
+    var q = pret.sel[it.id];
+    if (q === undefined) return;
+    if (!(q >= 1)) { err = 'Indiquez une quantité pour ' + it.nom + '.'; return; }
+    if (q > it.max) { err = 'Il ne reste que ' + it.max + ' de ' + it.nom + '.'; return; }
+    if (it.type !== 'consommable') aRevient = true;
+    lignes.push({ mat: it.id, qty: q });
+  });
+  if (err) return dire(err);
+  if (!lignes.length) return dire('Cochez au moins un matériel.');
+  if (aRevient) {
+    if (!pret.deadline) return dire('Choisissez la date limite de retour.');
+    if (pret.deadline < jourLocal()) return dire('La date limite ne peut pas être dans le passé.');
+  }
+  if (!pret.sig.length) return dire('Le chef doit signer dans le cadre.');
+  if (!propre(pret.signataire)) return dire('Écrivez le nom de la personne qui a signé.');
+  var m = enregistrer({
+    type: 'sortie', groupe: { nom: propre(pret.nom), classe: propre(pret.classe), filiere: propre(pret.filiere), chef: propre(pret.chef) },
+    deadline: aRevient ? pret.deadline : null, lignes: lignes, sig: pret.sig.slice(), signataire: propre(pret.signataire)
+  });
+  if (!m) return;
+  ui.apres = { kind: 'sortie', id: m.id, texte: 'Prêt enregistré. Vous pouvez imprimer la fiche.' };
+  reinitPret();
+  render();
+  dire('Prêt enregistré.', 'bon');
+}
+
+/* ===================================================================
+   AFFICHAGE : GROUPES
+   =================================================================== */
+function carteGroupe(g) {
+  return '<button class="carte' + (g.retard ? ' retard' : '') + '" data-a="ouvrirGroupe" data-id="' + esc(g.cle) + '"><b>' + esc(g.nom) + '</b> <span class="tag">' + esc(g.classe) + '</span> <span class="tag">' + esc(g.filiere) + '</span>' +
+    (g.retard ? ' <span class="verif">EN RETARD</span>' : '') + '<br><small>Chef : ' + esc(g.chef) + '</small><br>' +
+    (g.aMateriel ? g.nbPieces + ' pièce(s), ' + g.nbMateriels + ' matériel(s) · date limite ' + fmtJour(g.deadline) : 'Rien en cours') +
+    (g.aPerdu ? '<br><span class="verif">Pièces perdues : ' + g.perdus.map(function (p) { return p.qty + ' ' + esc(p.nom); }).join(', ') + '</span>' : '') +
+    (g.retardIncertain ? '<br><small>Retard incertain (retour constaté après la date limite)</small>' : '') + '</button>';
+}
+
+function vueGroupes() {
+  if (ui.groupe) {
+    if (R.groupesParCle[ui.groupe]) return ficheGroupe(R.groupesParCle[ui.groupe]);
+    ui.groupe = null;
+  }
+  var h = apresHtml();
+  if (!R.groupes.length && !R.aAttribuer.length) {
+    h += '<div class="aide">' + (estAdmin() ? 'Aucun groupe pour le moment. Dès que vous validez un prêt dans PRÊTER, le groupe apparaît ici.' : 'Aucune donnée. Ouvrez STOCK, puis « Mettre à jour », et collez le texte envoyé par l\'administrateur.') + '</div>';
+  }
+  if (estAdmin()) h += panneauConstat();
+  if (R.aAttribuer.length) {
+    h += '<h2>À attribuer (retours sans groupe)</h2>';
+    R.aAttribuer.forEach(function (e) {
+      var cands = candidats(e.mat);
+      h += '<div class="carte alerte"><b class="verif">À VÉRIFIER</b> · ' + e.restant + ' × ' + esc(nomMatR(e.mat)) + ' (' + (e.etat === 'abime' ? 'abîmé' : 'bon') + ') · constaté le ' + fmtDate(e.ts) + ' par ' + esc(e.admin);
+      if (estAdmin()) {
+        h += '<div class="rang"><select id="at-' + esc(e.id) + '"><option value="">— Choisir le groupe —</option>' + cands.map(function (c) { return '<option value="' + esc(c.cle) + '">' + esc(c.label) + '</option>'; }).join('') + '</select>' +
+          '<button class="pri" data-a="attribuer" data-id="' + esc(e.id) + '">Attribuer</button></div>' + (cands.length ? '' : '<small>Aucun groupe n\'a ce matériel.</small>');
+      }
+      h += '</div>';
+    });
+  }
+  var enCours = R.groupes.filter(function (g) { return g.aMateriel; });
+  var autres = R.groupes.filter(function (g) { return !g.aMateriel; });
+  if (R.groupes.length) h += '<h2>Groupes qui ont encore du matériel</h2>';
+  if (R.groupes.length && !enCours.length) h += '<p class="mut">Aucun groupe n\'a de matériel en ce moment.</p>';
+  h += enCours.map(carteGroupe).join('');
+  if (autres.length) {
+    h += '<details data-k="autres"' + (ui.ouvert.autres ? ' open' : '') + '><summary>Groupes sans matériel en cours (' + autres.length + ')</summary>' + autres.map(carteGroupe).join('') + '</details>';
+  }
+  return h;
+}
+
+function candidats(matId) {
+  var l = [];
+  R.groupes.forEach(function (g) {
+    g.lignes.forEach(function (x) { if (x.mat === matId) l.push({ cle: g.cle, qty: x.qty, label: libGroupe(g) + ' : a ' + x.qty }); });
+  });
+  return l;
+}
+
+function panneauConstat() {
+  var h = '<details data-k="constat"' + (ui.ouvert.constat ? ' open' : '') + '><summary>Retour constaté (matériel retrouvé au magasin)</summary>';
+  var mats = R.mats.filter(function (m) { return !m.archive && m.type === 'revient'; });
+  if (!mats.length) return h + '<p class="aide">Aucun matériel de type « revient ».</p></details>';
+  h += '<p class="mut">À utiliser quand du matériel est retrouvé sans que le groupe ait été reçu. La date sera notée « constaté le ' + fmtDate(Date.now()) + ' » (heure de retour inconnue).</p>' +
+    '<label for="k-mat">Matériel</label><select id="k-mat" data-ch="kmat"><option value="">— Choisir —</option>' + mats.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.nom) + '</option>'; }).join('') + '</select>' +
+    '<label for="k-qty">Quantité retrouvée</label><input type="number" min="1" id="k-qty" inputmode="numeric">' +
+    '<label for="k-etat">État</label><select id="k-etat"><option value="bon">Bon</option><option value="abime">Abîmé</option></select>' +
+    '<label for="k-grp">Quel groupe l\'avait ?</label><select id="k-grp"><option value="">— Choisissez un matériel d\'abord —</option></select>' +
+    '<button class="gros pri" data-a="constater">Enregistrer le retour constaté</button></details>';
+  return h;
+}
+function majCandidatsConstat() {
+  var mat = $('#k-mat').value, s = $('#k-grp');
+  if (!mat) { s.innerHTML = '<option value="">— Choisissez un matériel d\'abord —</option>'; return; }
+  var c = candidats(mat);
+  s.innerHTML = '<option value="">— Choisir —</option>' + c.map(function (x) { return '<option value="' + esc(x.cle) + '">' + esc(x.label) + '</option>'; }).join('') + '<option value="__non">Non attribué</option>';
+}
+
+function ficheGroupe(g) {
+  var adm = estAdmin();
+  var h = '<button data-a="retourListe">← Tous les groupes</button>' + apresHtml();
+  h += '<div class="carte' + (g.retard ? ' retard' : '') + '"><h2>' + esc(g.nom) + (g.retard ? ' <span class="verif">EN RETARD</span>' : '') + '</h2>' +
+    '<p>Classe : <b>' + esc(g.classe) + '</b> · Filière : <b>' + esc(g.filiere) + '</b></p><p>Chef de groupe : <b>' + esc(g.chef) + '</b></p>' +
+    '<p>Date limite : <b>' + (g.deadline ? fmtJour(g.deadline) : 'aucune') + '</b></p>' +
+    (g.retardIncertain ? '<p class="mut">Retard incertain : un retour constaté a eu lieu après la date limite, l\'heure réelle du retour est inconnue.</p>' : '');
+  var sm = g.sigMvt ? donnees.journal.filter(function (m) { return m.id === g.sigMvt; })[0] : null;
+  if (sm) h += '<p>Signé par <b>' + esc(sm.signataire) + '</b> le ' + fmtDH(sm.ts) + '</p>' + svgSig(sm.sig);
+  h += '</div>';
+
+  h += '<div class="carte"><h3>Matériel chez le groupe</h3>';
+  if (!g.lignes.length) h += '<p class="mut">Rien à rendre.</p>';
+  else h += '<table><tr><th>Matériel</th><th>Quantité</th></tr>' + g.lignes.map(function (l) { return '<tr><td>' + esc(l.nom) + '</td><td>' + l.qty + '</td></tr>'; }).join('') + '</table>';
+  if (g.conso.length) h += '<h4>Consommables reçus (non rendus)</h4><p>' + g.conso.map(function (l) { return l.qty + ' × ' + esc(l.nom); }).join(', ') + '</p>';
+  h += '<h4>Pièces perdues par ce groupe</h4>' + (g.perdus.length ? '<p class="verif">' + g.perdus.map(function (p) { return p.qty + ' × ' + esc(p.nom); }).join(', ') + '</p>' : '<p class="mut">Aucune.</p>') + '</div>';
+
+  if (adm) {
+    h += '<div class="rang">';
+    if (g.lignes.length || g.conso.length) h += '<button class="pri" data-a="panneau" data-v="retour">Retour</button>';
+    if (g.lignes.length) h += '<button data-a="panneau" data-v="prolonger">Prolonger</button><button data-a="panneau" data-v="transfert">Transférer</button>';
+    h += '<button data-a="panneau" data-v="fusion">Fusionner</button></div>';
+    if (ui.panneau === 'retour') h += panneauRetour(g);
+    if (ui.panneau === 'prolonger') h += panneauProlonger(g);
+    if (ui.panneau === 'transfert') h += panneauTransfert(g);
+    if (ui.panneau === 'fusion') h += panneauFusion(g);
+    if (g.prets.length) {
+      h += '<div class="carte"><h3>Annuler un prêt ou une ligne (pas encore rendu)</h3>';
+      g.prets.forEach(function (p) {
+        h += '<div class="lg"><small>Prêt du ' + fmtDH(p.ts) + '</small>';
+        p.lignes.forEach(function (l) {
+          h += '<div class="rang"><span style="flex:1">' + l.restant + ' × ' + esc(l.nom) + '</span><button data-a="annulerLigne" data-mvt="' + esc(p.mvt) + '" data-mat="' + esc(l.mat) + '" data-cl="Confirmer l\'annulation">Annuler</button></div>';
+        });
+        if (p.lignes.length > 1) h += '<button data-a="annulerLigne" data-mvt="' + esc(p.mvt) + '" data-mat="" data-cl="Confirmer : annuler tout le prêt">Annuler tout ce prêt</button>';
+        h += '</div>';
+      });
+      h += '</div>';
+    }
+  } else if (g.lignes.length || g.conso.length) h += '';
+  if (g.retours.length) {
+    h += '<details data-k="retoursg"' + (ui.ouvert.retoursg ? ' open' : '') + '><summary>Retours enregistrés (' + g.retours.length + ')</summary>';
+    g.retours.forEach(function (id) {
+      var m = donnees.journal.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      var ev = R.evts[id] || {};
+      h += '<div class="hist' + (ev.annule ? ' annule' : '') + '"><div class="t">' + fmtDH(m.ts) + ' · ' + esc(m.admin) + '</div>' + descRetourLignes(m) +
+        (ev.annule ? '<div class="verif">ANNULÉ par ' + esc(ev.annule.admin) + ' le ' + fmtDH(ev.annule.ts) + '</div>' : '') +
+        '<div class="rang"><button data-a="imprimer" data-k="retour" data-id="' + esc(id) + '">Imprimer la fiche de retour</button>' +
+        (adm && !ev.annule ? '<button data-a="annulerRetour" data-id="' + esc(id) + '" data-cl="Confirmer : annuler ce retour">Corriger : annuler ce retour</button>' : '') + '</div></div>';
+    });
+    h += '</details>';
+  }
+  return h;
+}
+
+function descRetourLignes(m) {
+  return (m.lignes || []).map(function (l) {
+    var p = [];
+    if (l.bon) p.push('bon ' + l.bon);
+    if (l.abime) p.push('abîmé ' + l.abime);
+    if (l.perdu) p.push('perdu ' + l.perdu);
+    return '<div>' + esc(nomMatR(l.mat)) + ' : ' + p.join(', ') + '</div>';
+  }).join('');
+}
+
+function panneauRetour(g) {
+  var h = '<div class="carte"><h3>Retour du matériel</h3><p class="mut">Pour chaque matériel, écrivez combien reviennent en bon état, abîmés ou perdus. Le reste chez le groupe se calcule seul.</p>' +
+    '<button data-a="toutRendu">Tout rendu (en bon état)</button>';
+  g.lignes.forEach(function (l) {
+    var s = retourSt[l.mat] || { bon: 0, abime: 0, perdu: 0 };
+    h += '<div class="lg"><b>' + esc(l.nom) + '</b> <small>chez le groupe : ' + l.qty + '</small><div class="tri">' +
+      ['bon', 'abime', 'perdu'].map(function (f) {
+        return '<label>' + { bon: 'Bon', abime: 'Abîmé', perdu: 'Perdu' }[f] + '<br><input type="number" min="0" inputmode="numeric" data-i="ret" data-m="' + esc(l.mat) + '" data-f="' + f + '" value="' + (s[f] || 0) + '"></label>';
+      }).join('') + '</div><div class="calc" id="rr-' + esc(l.mat) + '">' + txtRetour(l.qty, s) + '</div></div>';
+  });
+  g.conso.forEach(function (l) {
+    var s = retourSt[l.mat] || { bon: 0, abime: 0, perdu: 0 };
+    h += '<div class="lg"><b>' + esc(l.nom) + '</b> <span class="tag">consommable</span> <small>reçu : ' + l.qty + '</small><div class="tri"><label>Inutilisé remis en stock<br><input type="number" min="0" inputmode="numeric" data-i="ret" data-m="' + esc(l.mat) + '" data-f="bon" value="' + (s.bon || 0) + '"></label></div><div class="calc" id="rr-' + esc(l.mat) + '">' + txtRetour(l.qty, s) + '</div></div>';
+  });
+  h += '<p class="mut">Réception le ' + fmtDate(Date.now()) + ' à ' + fmtHeure(Date.now()) + ' par ' + esc(session.nom) + '.</p><button class="gros pri" data-a="confirmerRetour">Confirmer la réception</button></div>';
+  return h;
+}
+function txtRetour(det, s) {
+  var r = (s.bon || 0) + (s.abime || 0) + (s.perdu || 0);
+  return 'Détenu ' + det + ' − rendu ' + r + ' = reste chez le groupe ' + (det - r) + (det - r < 0 ? ' : TROP' : '');
+}
+
+function panneauProlonger(g) {
+  return '<div class="carte"><h3>Prolonger la date limite</h3><p class="mut">Date limite actuelle : ' + fmtJour(g.deadline) + '</p><label for="pr-d">Nouvelle date limite</label><input type="date" id="pr-d" min="' + jourLocal() + '">' +
+    '<button class="gros pri" data-a="prolonger">Enregistrer la prolongation</button></div>';
+}
+
+function panneauFusion(g) {
+  var autres = R.groupes.filter(function (x) { return x.cle !== g.cle; });
+  if (!autres.length) return '<div class="aide">Il n\'y a pas d\'autre groupe à fusionner avec celui-ci.</div>';
+  return '<div class="carte"><h3>Fusionner deux groupes écrits différemment</h3><p class="mut">Le groupe choisi ci-dessous sera regroupé dans « ' + esc(g.nom) + ' ». Son matériel et ses pertes passent ici.</p>' +
+    '<label for="fu-g">Groupe à regrouper ici</label><select id="fu-g"><option value="">— Choisir —</option>' + autres.map(function (x) { return '<option value="' + esc(x.cle) + '">' + esc(libGroupe(x)) + '</option>'; }).join('') + '</select>' +
+    '<button class="gros pri" data-a="fusionner" data-cl="Confirmer la fusion">Fusionner</button></div>';
+}
+
+function panneauTransfert(g) {
+  return '<div class="carte"><h3>Transférer vers un autre groupe</h3><p class="mut">Le groupe qui reçoit signe. « ' + esc(g.nom) + ' » est déchargé.</p>' + datalists() +
+    '<h4>Groupe qui reçoit</h4>' + champsIdentite('transfert', transfert) +
+    '<h4>Matériel transféré</h4><div id="box-transfert">' + htmlSel('transfert') + '</div>' +
+    '<label for="tr-dl">Nouvelle date limite</label><input type="date" id="tr-dl" data-i="deadline" data-st="transfert" min="' + jourLocal() + '" value="' + esc(transfert.deadline) + '">' +
+    '<h4>Signature du chef qui reçoit</h4>' + htmlSignature('transfert', transfert) +
+    '<button class="gros pri" data-a="transferer">Valider le transfert</button></div>';
+}
+
+/* ===================================================================
+   AFFICHAGE : STOCK
+   =================================================================== */
+function vueStock() {
+  var adm = estAdmin(), h = '';
+  var alertes = R.mats.filter(function (m) { return m.alerte && !m.archive; });
+  if (alertes.length) h += '<div class="carte alerte"><b>Alerte stock bas</b>' + alertes.map(function (m) { return '<div>' + esc(m.nom) + ' : reste ' + m.reste + ' (seuil ' + m.seuil + ')</div>'; }).join('') + '</div>';
+  if (adm) {
+    h += '<div class="carte"><h2>Ajouter un matériel</h2><label for="a-nom">Nom du matériel</label><input id="a-nom" autocomplete="off">' +
+      '<label for="a-type">Type</label><select id="a-type" data-ch="atype"><option value="revient">Revient (prêté puis rendu)</option><option value="consommable">Consommable (donné, ne revient pas)</option></select>' +
+      '<label for="a-qty">Quantité réelle en stock</label><input type="number" min="1" inputmode="numeric" id="a-qty">' +
+      '<div id="a-seuilbox" style="display:none"><label for="a-seuil">Seuil d\'alerte (alerte quand le reste est inférieur ou égal)</label><input type="number" min="0" inputmode="numeric" id="a-seuil"></div>' +
+      '<button class="gros pri" data-a="ajouterMat">Ajouter au stock</button></div>';
+  }
+  var actifs = R.mats.filter(function (m) { return !m.archive; }), arch = R.mats.filter(function (m) { return m.archive; });
+  if (!actifs.length) h += '<div class="aide">' + (adm ? 'Le stock est vide. Ajoutez votre premier matériel avec le formulaire ci-dessus (nom, type, quantité réelle).' : 'Aucune donnée. Ouvrez « Mettre à jour » plus bas et collez le texte envoyé par l\'administrateur.') + '</div>';
+  else h += '<h2>Matériel</h2>' + actifs.map(ligneStock).join('');
+  if (arch.length) h += '<details data-k="arch"' + (ui.ouvert.arch ? ' open' : '') + '><summary>Matériel archivé (' + arch.length + ')</summary>' + arch.map(ligneStock).join('') + '</details>';
+
+  h += '<details data-k="hist"' + (ui.ouvert.hist ? ' open' : '') + '><summary>Historique</summary><label for="h-q">Rechercher</label><input id="h-q" data-i="recherche" placeholder="Groupe, matériel, admin, date…" autocomplete="off"><div id="hist-liste">' + htmlHistorique('') + '</div></details>';
+
+  h += '<details data-k="csv"' + (ui.ouvert.csv ? ' open' : '') + '><summary>Exporter l\'historique (tableur)</summary>' +
+    '<p class="mut">Fichier CSV lisible par Excel : une ligne par ligne de matériel.</p><div class="rang"><button class="pri" data-a="csvTelecharger">Télécharger le fichier</button><button data-a="csvAfficher">Afficher le texte à copier</button></div>' +
+    (ui.csv !== null ? '<textarea id="csv-zone" readonly>' + esc(ui.csv) + '</textarea><button data-a="copier" data-t="csv-zone">Copier</button>' : '') + '</details>';
+
+  if (adm) {
+    h += '<details data-k="exp"' + (ui.ouvert.exp ? ' open' : '') + '><summary>Exporter (partage et sauvegarde)</summary>' +
+      '<p class="mut">Un seul texte contient tout : matériel et journal. Envoyez-le par WhatsApp aux consultants et à l\'autre administrateur. Dernière sauvegarde envoyée : ' + (meta.derniereSauvegarde ? ilYa(meta.derniereSauvegarde) : 'jamais') + '.</p>' +
+      '<button class="gros pri" data-a="exporter">Préparer le texte à envoyer</button>' +
+      (ui.exportTexte ? '<textarea id="exp-zone" readonly>' + esc(ui.exportTexte) + '</textarea><div class="rang"><button class="pri" data-a="copier" data-t="exp-zone">Copier</button>' + (navigator.share ? '<button data-a="partager">Partager</button>' : '') + '</div>' : '') + '</details>';
+  }
+  h += '<details data-k="maj"' + (ui.ouvert.maj ? ' open' : '') + '><summary>Mettre à jour</summary>' +
+    '<p class="mut">Collez le texte reçu par WhatsApp. Les mouvements inconnus sont ajoutés, les doublons ignorés, rien n\'est écrasé.' + (meta.dateMaj ? ' Dernière mise à jour reçue : ' + fmtDH(meta.dateMaj) + '.' : '') + '</p>' +
+    '<textarea id="maj-zone" placeholder="Collez ici le texte reçu"></textarea><button class="gros pri" data-a="importer">Fusionner ce texte</button>' + (ui.majResultat ? '<div class="carte ok">' + ui.majResultat + '</div>' : '') + '</details>';
+  if (adm) {
+    h += '<details data-k="adm"' + (ui.ouvert.adm ? ' open' : '') + '><summary>Administrateurs de cet appareil</summary><p>' + admins.map(function (a) { return esc(a.nom); }).join(', ') + '</p>';
+    if (admins.length < 2) {
+      h += '<label for="n-nom">Nom du 2e administrateur</label><input id="n-nom" autocomplete="off"><label for="n-code">Son code (chiffres)</label><input id="n-code" type="password" inputmode="numeric"><label for="n-code2">Répétez le code</label><input id="n-code2" type="password" inputmode="numeric"><button class="gros" data-a="ajouterAdmin">Ajouter cet administrateur</button>';
+    } else h += '<p class="mut">Deux administrateurs au maximum.</p>';
+    h += '</details>';
+  }
+  return h;
+}
+
+function ligneStock(m) {
+  var adm = estAdmin();
+  var h = '<div class="carte' + (m.negatif ? ' neg' : '') + (m.alerte && !m.archive ? ' alerte' : '') + '"><div class="haut"><b>' + esc(m.nom) + '</b><span class="tag">' + (m.type === 'consommable' ? 'consommable' : 'revient') + '</span></div>' +
+    '<div class="calc">Total ' + m.total + ' − sortis ' + m.sortis + ' − perdus ' + m.perdus + ' = <b>reste ' + m.reste + '</b></div>' +
+    '<div>Abîmés : <b>' + m.abimes + '</b></div>';
+  if (m.type === 'consommable') h += '<div class="mut"><small>' + (m.seuil !== null ? 'Seuil d\'alerte : ' + m.seuil : 'Pas de seuil d\'alerte') + '</small></div>';
+  if (m.negatif) h += '<div class="verif">À VÉRIFIER : le reste est négatif.</div>';
+  if (m.alerte) h += '<div class="verif">ALERTE : reste ≤ seuil.</div>';
+  if (m.aAttribuer > 0) h += '<div class="verif">À VÉRIFIER : ' + m.aAttribuer + ' retour(s) constaté(s) non attribué(s).</div>';
+  if (adm) {
+    h += '<button data-a="gerer" data-id="' + esc(m.id) + '">' + (ui.matOuvert === m.id ? 'Fermer' : 'Gérer') + '</button>';
+    if (ui.matOuvert === m.id) h += panneauMat(m);
+  }
+  return h + '</div>';
+}
+
+function panneauMat(m) {
+  var id = esc(m.id), h = '<div class="panneau">';
+  if (m.archive) {
+    return h + '<button data-a="archiver" data-id="' + id + '" data-v="0">Remettre dans PRÊTER (désarchiver)</button></div>';
+  }
+  h += '<h4>Corriger le total (quantité réelle)</h4><div class="rang"><input type="number" min="1" inputmode="numeric" id="ct-' + id + '" placeholder="Quantité"><button data-a="totalPlus" data-id="' + id + '">+ Ajouter</button><button data-a="totalMoins" data-id="' + id + '">− Retirer</button></div>';
+  h += '<h4>Inventaire : ce que vous avez compté</h4><div class="rang"><input type="number" min="0" inputmode="numeric" id="iv-' + id + '" data-i="inv" data-id="' + id + '" placeholder="Compté"><button class="pri" data-a="inventaire" data-id="' + id + '">Enregistrer</button></div><div class="calc" id="ivr-' + id + '">Écart = compté − reste ' + m.reste + '</div>';
+  if (m.type === 'consommable') h += '<h4>Seuil d\'alerte</h4><div class="rang"><input type="number" min="0" inputmode="numeric" id="se-' + id + '" value="' + (m.seuil === null ? '' : m.seuil) + '"><button data-a="seuil" data-id="' + id + '">Enregistrer le seuil</button></div>';
+  var pertes = [];
+  R.groupes.forEach(function (g) { g.perdus.forEach(function (p) { if (p.mat === m.id) pertes.push({ cle: g.cle, label: libGroupe(g) + ' : ' + p.qty + ' perdu(s)', qty: p.qty }); }); });
+  if (pertes.length) {
+    h += '<h4>Retrouvé</h4><div class="rang"><select id="rt-g-' + id + '">' + pertes.map(function (p) { return '<option value="' + esc(p.cle) + '">' + esc(p.label) + '</option>'; }).join('') + '</select><input type="number" min="1" inputmode="numeric" id="rt-q-' + id + '" placeholder="Quantité"><button data-a="retrouve" data-id="' + id + '">Retrouvé</button></div>';
+  }
+  if (m.abimes > 0) {
+    h += '<h4>Abîmés (' + m.abimes + ')</h4><div class="rang"><input type="number" min="1" inputmode="numeric" id="ab-' + id + '" placeholder="Quantité"><button data-a="repare" data-id="' + id + '">Réparé</button><button data-a="rebut" data-id="' + id + '" data-cl="Confirmer : mettre au rebut">Mettre au rebut</button></div>';
+  }
+  h += '<h4>Archiver</h4><p class="mut"><small>Le matériel disparaît de PRÊTER mais reste dans l\'historique. Impossible s\'il est encore sorti.</small></p><button data-a="archiver" data-id="' + id + '" data-v="1" data-cl="Confirmer : archiver">Archiver ce matériel</button></div>';
+  return h;
+}
+
+/* ===================================================================
+   AFFICHAGE : HISTORIQUE
+   =================================================================== */
+var LIB_TYPE = { stock: 'Stock', seuil: 'Seuil', archive: 'Archivage', sortie: 'Prêt', retour: 'Retour', annule: 'Annulation', annule_retour: 'Retour annulé', prolonge: 'Prolongation', transfert: 'Transfert', constate: 'Retour constaté', attribue: 'Attribution', fusion: 'Fusion de groupes', retrouve: 'Retrouvé', repare: 'Réparé', rebut: 'Mis au rebut', inventaire: 'Inventaire' };
+function etatLot(l) {
+  var p = [];
+  if (l.conso) {
+    var c = l.qty - l.bon - l.annule;
+    if (c > 0) p.push('consommé ' + c);
+    if (l.bon) p.push('remis en stock ' + l.bon);
+  } else {
+    if (l.bon) p.push('rendu bon ' + l.bon);
+    if (l.abime) p.push('rendu abîmé ' + l.abime);
+    if (l.perdu) p.push('perdu ' + l.perdu);
+    if (l.transfere) p.push('transféré ' + l.transfere);
+    if (l.restant > 0) p.push((l.enRetard ? 'EN RETARD, encore sorti ' : 'encore sorti ') + l.restant);
+    if (l.retardIncertain) p.push('retard incertain');
+  }
+  l.evenements.forEach(function (e) { if (e.actif && e.kind === 'annule') p.push('annulé ' + e.qty + ' (par ' + e.admin + ', ' + fmtDH(e.ts) + ')'); });
+  return p.join(' ; ');
+}
+function descMvt(m) {
+  var ev = R.evts[m.id] || {}, t = '';
+  function nm(id) { return esc(nomMatR(id)); }
+  function refTxt(id) {
+    var r = donnees.journal.filter(function (x) { return x.id === id; })[0];
+    if (!r) return 'mouvement inconnu';
+    if (r.type === 'sortie') return 'prêt de ' + esc(propre(r.groupe && r.groupe.nom)) + ' du ' + fmtDH(r.ts);
+    if (r.type === 'transfert') return 'transfert vers ' + esc(propre(r.vers && r.vers.nom)) + ' du ' + fmtDH(r.ts);
+    if (r.type === 'retour') return 'retour de ' + esc(libCle(r.gkey)) + ' du ' + fmtDH(r.ts);
+    if (r.type === 'constate') return 'retour constaté du ' + fmtDH(r.ts);
+    return LIB_TYPE[r.type] || 'mouvement';
+  }
+  switch (m.type) {
+    case 'stock': t = (m.motif === 'creation' ? 'Matériel ajouté : ' : 'Total corrigé : ') + nm(m.mat) + ' ' + (m.delta >= 0 ? '+' : '−') + Math.abs(m.delta); break;
+    case 'seuil': t = 'Seuil de ' + nm(m.mat) + ' : ' + (m.seuil === null || m.seuil === undefined ? 'aucun' : m.seuil); break;
+    case 'archive': t = nm(m.mat) + (m.val ? ' archivé' : ' remis en service'); break;
+    case 'sortie':
+    case 'transfert': {
+      var ident = m.type === 'sortie' ? m.groupe : m.vers;
+      t = (m.type === 'transfert' ? 'Transfert de ' + esc(libCle(m.de)) + ' vers ' : 'Groupe ') + '<b>' + esc(propre(ident && ident.nom)) + '</b> (' + esc(propre(ident && ident.classe)) + ', ' + esc(propre(ident && ident.filiere)) + '), chef ' + esc(propre(ident && ident.chef)) +
+        (m.deadline ? ' · date limite ' + fmtJour(m.deadline) : '') + ' · signé par ' + esc(m.signataire) + (m.sig && m.sig.length ? ' (signature enregistrée)' : ' (pas de signature)');
+      (R.lotsParMvt[m.id] || []).forEach(function (l) {
+        var annule = l.annule === l.qty;
+        t += '<div class="' + (annule ? 'annule' : '') + '">' + l.qty + ' × ' + nm(l.mat) + ' — ' + esc(etatLot(l)) + '</div>';
+      });
+      break;
+    }
+    case 'retour': t = 'Retour de <b>' + esc(libCle(m.gkey)) + '</b>' + descRetourLignes(m) + (ev.annule ? '<div class="verif">ANNULÉ par ' + esc(ev.annule.admin) + ' le ' + fmtDH(ev.annule.ts) + '</div>' : ''); break;
+    case 'annule': t = 'Annulation : ' + refTxt(m.ref) + (m.mat ? ' (ligne ' + nm(m.mat) + ')' : ' (prêt entier)'); break;
+    case 'annule_retour': t = 'Retour corrigé (annulé) : ' + refTxt(m.ref); break;
+    case 'prolonge': t = esc(libCle(m.gkey)) + ' : nouvelle date limite ' + fmtJour(m.deadline); break;
+    case 'constate': t = 'Retour constaté le ' + fmtDate(m.ts) + ' (heure inconnue) : ' + m.qty + ' × ' + nm(m.mat) + ' (' + (m.etat === 'abime' ? 'abîmé' : 'bon') + ') · ' + (m.gkey ? esc(libCle(m.gkey)) : 'non attribué'); break;
+    case 'attribue': t = 'Attribué à ' + esc(libCle(m.gkey)) + ' : ' + refTxt(m.ref); break;
+    case 'fusion': t = 'Groupes fusionnés : ' + esc(libCle(m.de)) + ' regroupé dans ' + esc(libCle(m.vers)); break;
+    case 'retrouve': t = 'Retrouvé : ' + m.qty + ' × ' + nm(m.mat) + ' (perte retirée de ' + esc(libCle(m.gkey)) + ')'; break;
+    case 'repare': t = 'Réparé : ' + m.qty + ' × ' + nm(m.mat); break;
+    case 'rebut': t = 'Mis au rebut : ' + m.qty + ' × ' + nm(m.mat); break;
+    case 'inventaire': t = 'Inventaire de ' + nm(m.mat) + ' : compté ' + m.compte + (ev.ecart !== undefined ? ' · reste avant ' + ev.avant + ' · écart ' + (ev.ecart > 0 ? '+' : '') + ev.ecart + ' (aucun groupe mis en cause)' : ''); break;
+    default: t = 'Mouvement inconnu';
+  }
+  return t;
+}
+function htmlHistorique(filtre) {
+  var liste = donnees.journal.slice().sort(comparer).reverse();
+  if (!liste.length) return '<p class="aide">Aucun mouvement pour le moment.</p>';
+  var q = norm(filtre), n = 0;
+  var h = liste.map(function (m) {
+    var d = descMvt(m), tete = fmtDH(m.ts) + ' · ' + (LIB_TYPE[m.type] || m.type) + ' · ' + m.admin;
+    if (q && norm((tete + ' ' + d).replace(/<[^>]*>/g, ' ')).indexOf(q) < 0) return '';
+    n++;
+    var imp = (m.type === 'sortie' || m.type === 'transfert') ? 'sortie' : (m.type === 'retour' ? 'retour' : '');
+    return '<div class="hist"><div class="t">' + esc(tete) + '</div><div>' + d + '</div>' + (imp ? '<button data-a="imprimer" data-k="' + imp + '" data-id="' + esc(m.id) + '">Imprimer la fiche</button>' : '') + '</div>';
+  }).join('');
+  return n ? h : '<p class="mut">Aucun résultat.</p>';
+}
+
+/* ===================================================================
+   FICHES IMPRIMABLES : UN SEUL MODÈLE (modifier ici la mise en page)
+   =================================================================== */
+function modeleFiche(d) {
+  var g = d.groupe || {};
+  var h = '<div class="fiche"><h1>' + (d.retour ? 'FICHE DE RETOUR' : 'FICHE DE SORTIE') + '</h1>' +
+    '<table><tr><th>Groupe</th><td>' + esc(g.nom) + '</td><th>Classe</th><td>' + esc(g.classe) + '</td></tr>' +
+    '<tr><th>Filière</th><td>' + esc(g.filiere) + '</td><th>Chef de groupe</th><td>' + esc(g.chef) + '</td></tr>' +
+    '<tr><th>Date et heure</th><td>' + fmtDH(d.quand) + '</td><th>Date limite de retour</th><td>' + (d.deadline ? fmtJour(d.deadline) : '—') + '</td></tr></table>';
+  if (d.retour) {
+    h += '<table><tr><th>Matériel</th><th>Bon</th><th>Abîmé</th><th>Perdu</th></tr>' + d.lignes.map(function (l) { return '<tr><td>' + esc(l.nom) + '</td><td>' + l.bon + '</td><td>' + l.abime + '</td><td>' + l.perdu + '</td></tr>'; }).join('') + '</table>';
+    if (d.reste && d.reste.length) h += '<p>Encore chez le groupe : ' + d.reste.map(function (l) { return l.qty + ' × ' + esc(l.nom); }).join(', ') + '</p>';
+    h += '<p>Réception confirmée par : <b>' + esc(d.admin) + '</b></p><div class="pied"><div>Signature du chef de groupe :<div class="cadre"></div></div><div>Signature de l\'administrateur :<div class="cadre"></div></div></div>';
+  } else {
+    h += '<table><tr><th>Matériel</th><th>Quantité</th><th>État au retour (bon / abîmé / perdu)</th></tr>' + d.lignes.map(function (l) { return '<tr><td>' + esc(l.nom) + '</td><td>' + l.qty + '</td><td>&nbsp;</td></tr>'; }).join('') + '</table>' +
+      '<p>Signé par : <b>' + esc(d.signataire) + '</b></p><div class="cadre">' + svgSig(d.sig) + '</div><p>Enregistré par l\'administrateur : <b>' + esc(d.admin) + '</b></p>';
+  }
+  return h + '</div>';
+}
+function donneesFiche(kind, id) {
+  var m = donnees.journal.filter(function (x) { return x.id === id; })[0];
+  if (!m) return null;
+  var d = { retour: kind === 'retour', quand: m.ts, admin: m.admin };
+  if (d.retour) {
+    var g = R.groupesParCle[R.resoudre(m.gkey)];
+    d.groupe = g ? { nom: g.nom, classe: g.classe, filiere: g.filiere, chef: g.chef } : {};
+    d.lignes = (m.lignes || []).map(function (l) { return { nom: nomMatR(l.mat), bon: l.bon | 0, abime: l.abime | 0, perdu: l.perdu | 0 }; });
+    d.reste = g ? g.lignes : [];
+    d.deadline = g ? g.deadline : null;
+  } else {
+    d.groupe = m.type === 'transfert' ? m.vers : m.groupe;
+    d.lignes = (R.lotsParMvt[m.id] || []).map(function (l) { return { nom: nomMatR(l.mat), qty: l.qty }; });
+    d.deadline = m.deadline; d.sig = m.sig; d.signataire = m.signataire;
+  }
+  return d;
+}
+function imprimer(kind, id) {
+  var d = donneesFiche(kind, id);
+  if (!d) return dire('Fiche introuvable.');
+  var z = $('#zone-impression');
+  z.innerHTML = modeleFiche(d);
+  try { window.print(); } catch (e) { dire('L\'impression n\'est pas disponible sur cet appareil.'); }
+}
+
+/* ===================================================================
+   EXPORT TABLEUR
+   =================================================================== */
+function texteCsv() { return construireCsv(R, fmtDH, fmtDate); }
+function telecharger(nom, texte) {
+  try {
+    var b = new Blob(['\ufeff' + texte], { type: 'text/csv;charset=utf-8' });
+    var u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = nom; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+    return true;
+  } catch (e) { return false; }
+}
+function copierZone(id) {
+  var z = document.getElementById(id);
+  if (!z) return;
+  z.focus(); z.select();
+  try { z.setSelectionRange(0, z.value.length); } catch (e) { }
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { }
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(z.value).then(function () { dire('Texte copié.', 'bon'); }, function () { dire('Copie impossible : le texte est sélectionné, copiez-le à la main.'); }); return; }
+  dire(ok ? 'Texte copié.' : 'Copie impossible : le texte est sélectionné, copiez-le à la main.', ok ? 'bon' : 'err');
+}
+
+/* ===================================================================
+   ACTIONS (boutons)
+   =================================================================== */
+function valeur(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+var A = {};
+A.fermerMsg = function () { msgCourant = null; majMsg(); };
+A.fermerApres = function () { ui.apres = null; render(); };
+A.onglet = function (el) { ui.onglet = el.dataset.v; ui.panneau = null; ui.matOuvert = null; ui.apres = null; ui.groupe = null; render(); window.scrollTo(0, 0); };
+A.theme = function () { var t = document.documentElement.getAttribute('data-theme'); meta.theme = t === 'dark' ? 'light' : 'dark'; sauverMeta(); render(); };
+A.role = function (el) {
+  meta.role = el.dataset.v || null; session = null; sauverMeta();
+  ui.onglet = meta.role === 'admin' ? 'preter' : 'groupes';
+  render();
+};
+A.changerRole = function () { session = null; meta.role = null; sauverMeta(); ui.groupe = null; ui.panneau = null; render(); };
+A.resetCode = function () {
+  effacerTout();
+  donnees = { materiels: [], journal: [] }; admins = []; meta = {}; session = null; stockageOk = true;
+  ui = { onglet: 'preter', groupe: null, panneau: null, ouvert: {}, matOuvert: null, apres: null, csv: null, exportTexte: null, majResultat: null };
+  reinitPret(); reinitTransfert();
+  render(); dire('Cet appareil a été effacé.', 'bon');
+};
+A.connexion = function () {
+  var id = valeur('l-admin'), a = admins.filter(function (x) { return x.id === id; })[0];
+  if (!a) return dire('Choisissez un administrateur.');
+  if (empreinte(valeur('l-code').trim(), a.sel) !== a.h) return dire('Code incorrect.');
+  session = { id: a.id, nom: a.nom }; ui.onglet = 'preter'; render();
+};
+function creerCompteAdmin(nom, code, code2) {
+  nom = propre(nom);
+  if (!nom) return 'Écrivez votre nom.';
+  if (!/^\d+$/.test(code) || code.length < CODE_MIN) return 'Le code doit avoir au moins ' + CODE_MIN + ' chiffres.';
+  if (code !== code2) return 'Les deux codes ne sont pas identiques.';
+  if (admins.some(function (a) { return norm(a.nom) === norm(nom); })) return 'Ce nom existe déjà sur cet appareil.';
+  var sel = aleatoire(8);
+  var a = { id: 'A' + aleatoire(8), nom: nom, sel: sel, h: empreinte(code, sel) };
+  admins.push(a); sauverAdmins();
+  return a;
+}
+A.creerAdmin = function () {
+  var sauv = valeur('c-sauv').trim(), info = '';
+  if (sauv) {
+    var l = lireExport(sauv);
+    if (l.erreur) return dire(l.erreur);
+  }
+  var a = creerCompteAdmin(valeur('c-nom'), valeur('c-code').trim(), valeur('c-code2').trim());
+  if (typeof a === 'string') return dire(a);
+  if (sauv) { var r = appliquerImport(sauv); info = r.ajoutes + ' mouvement(s) repris.'; }
+  session = { id: a.id, nom: a.nom }; ui.onglet = 'preter'; render();
+  dire('Compte créé. ' + info, 'bon');
+};
+A.ajouterAdmin = function () {
+  if (admins.length >= 2) return dire('Deux administrateurs au maximum.');
+  var a = creerCompteAdmin(valeur('n-nom'), valeur('n-code').trim(), valeur('n-code2').trim());
+  if (typeof a === 'string') return dire(a);
+  render(); dire('Administrateur ajouté.', 'bon');
+};
+
+A.selPlus = function (el) {
+  var st = stores[el.dataset.st], it = itemsSel(el.dataset.st).filter(function (x) { return x.id === el.dataset.id; })[0];
+  if (!it) return;
+  var q = st.sel[it.id] || 0;
+  if (q >= it.max) return dire('Maximum : ' + it.max + ' pour ' + it.nom + '.');
+  st.sel[it.id] = q + 1; majSel(el.dataset.st);
+};
+A.selMoins = function (el) {
+  var st = stores[el.dataset.st], q = st.sel[el.dataset.id] || 1;
+  st.sel[el.dataset.id] = Math.max(1, q - 1); majSel(el.dataset.st);
+};
+A.sigEff = function (el) {
+  var st = stores[el.dataset.st], c = document.getElementById('sig-' + el.dataset.st);
+  st.sig = [];
+  if (c && c.getContext) { var x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); }
+};
+A.validerPret = validerPret;
+
+A.ouvrirGroupe = function (el) { ui.groupe = el.dataset.id; ui.panneau = null; ui.apres = null; render(); window.scrollTo(0, 0); };
+A.retourListe = function () { ui.groupe = null; ui.panneau = null; render(); };
+A.panneau = function (el) {
+  ui.panneau = ui.panneau === el.dataset.v ? null : el.dataset.v;
+  retourSt = {};
+  if (ui.panneau === 'transfert') reinitTransfert();
+  render();
+};
+A.toutRendu = function () {
+  var g = R.groupesParCle[ui.groupe]; if (!g) return;
+  retourSt = {};
+  g.lignes.concat(g.conso).forEach(function (l) { retourSt[l.mat] = { bon: l.qty, abime: 0, perdu: 0 }; });
+  render();
+};
+A.confirmerRetour = function () {
+  var g = R.groupesParCle[ui.groupe]; if (!g) return;
+  var lignes = [], err = '';
+  g.lignes.concat(g.conso).forEach(function (l) {
+    var s = retourSt[l.mat] || { bon: 0, abime: 0, perdu: 0 }, somme = (s.bon || 0) + (s.abime || 0) + (s.perdu || 0);
+    if (somme > l.qty) { err = 'Vous rendez plus que ce que le groupe a : ' + l.nom + '.'; return; }
+    if (somme > 0) lignes.push({ mat: l.mat, bon: s.bon || 0, abime: s.abime || 0, perdu: s.perdu || 0 });
+  });
+  if (err) return dire(err);
+  if (!lignes.length) return dire('Indiquez au moins une quantité rendue, ou utilisez « Tout rendu ».');
+  var m = enregistrer({ type: 'retour', gkey: g.cle, lignes: lignes });
+  if (!m) return;
+  retourSt = {}; ui.panneau = null;
+  ui.apres = { kind: 'retour', id: m.id, texte: 'Réception confirmée le ' + fmtDH(m.ts) + ' par ' + m.admin + '.' };
+  render(); dire('Réception enregistrée.', 'bon');
+};
+A.annulerLigne = function (el) {
+  var m = enregistrer({ type: 'annule', ref: el.dataset.mvt, mat: el.dataset.mat || null });
+  if (!m) return;
+  render(); dire('Annulé. La ligne reste dans l\'historique.', 'bon');
+};
+A.annulerRetour = function (el) {
+  var m = enregistrer({ type: 'annule_retour', ref: el.dataset.id });
+  if (!m) return;
+  render(); dire('Retour annulé par un mouvement inverse tracé.', 'bon');
+};
+A.prolonger = function () {
+  var g = R.groupesParCle[ui.groupe], d = valeur('pr-d');
+  if (!g) return;
+  if (!d) return dire('Choisissez la nouvelle date limite.');
+  if (d < jourLocal()) return dire('La date limite ne peut pas être dans le passé.');
+  var m = enregistrer({ type: 'prolonge', gkey: g.cle, deadline: d });
+  if (!m) return;
+  ui.panneau = null; render(); dire('Date limite prolongée.', 'bon');
+};
+A.fusionner = function () {
+  var g = R.groupesParCle[ui.groupe], de = valeur('fu-g');
+  if (!g) return;
+  if (!de) return dire('Choisissez le groupe à regrouper ici.');
+  var m = enregistrer({ type: 'fusion', de: de, vers: g.cle });
+  if (!m) return;
+  ui.panneau = null; render(); dire('Groupes fusionnés.', 'bon');
+};
+A.transferer = function () {
+  var g = R.groupesParCle[ui.groupe]; if (!g) return;
+  var e = verifIdentite(transfert);
+  if (e) return dire(e);
+  if (cleGroupe(transfert) === g.cle) return dire('Le groupe qui reçoit doit être différent du groupe qui donne.');
+  var lignes = [], err = '';
+  itemsSel('transfert').forEach(function (it) {
+    var q = transfert.sel[it.id];
+    if (q === undefined) return;
+    if (!(q >= 1)) { err = 'Indiquez une quantité pour ' + it.nom + '.'; return; }
+    if (q > it.max) { err = 'Le groupe n\'a que ' + it.max + ' de ' + it.nom + '.'; return; }
+    lignes.push({ mat: it.id, qty: q });
+  });
+  if (err) return dire(err);
+  if (!lignes.length) return dire('Cochez au moins un matériel à transférer.');
+  if (!transfert.deadline) return dire('Choisissez la nouvelle date limite.');
+  if (transfert.deadline < jourLocal()) return dire('La date limite ne peut pas être dans le passé.');
+  if (!transfert.sig.length) return dire('Le chef du groupe qui reçoit doit signer.');
+  if (!propre(transfert.signataire)) return dire('Écrivez le nom de la personne qui a signé.');
+  var m = enregistrer({
+    type: 'transfert', de: g.cle, vers: { nom: propre(transfert.nom), classe: propre(transfert.classe), filiere: propre(transfert.filiere), chef: propre(transfert.chef) },
+    lignes: lignes, deadline: transfert.deadline, sig: transfert.sig.slice(), signataire: propre(transfert.signataire)
+  });
+  if (!m) return;
+  reinitTransfert(); ui.panneau = null;
+  ui.apres = { kind: 'sortie', id: m.id, texte: 'Transfert enregistré. Vous pouvez imprimer la fiche.' };
+  render(); dire('Transfert enregistré.', 'bon');
+};
+A.constater = function () {
+  var mat = valeur('k-mat'), q = entierSaisi(valeur('k-qty')), gk = valeur('k-grp'), etat = valeur('k-etat');
+  if (!mat) return dire('Choisissez le matériel retrouvé.');
+  if (!q || q < 1) return dire('La quantité doit être un nombre entier supérieur à zéro.');
+  if (!gk) return dire('Choisissez le groupe qui l\'avait, ou « Non attribué ».');
+  var x = R.matsParId[mat];
+  if (gk === '__non') {
+    if (q > x.sortis - x.aAttribuer) return dire('Il n\'y a pas autant de ' + x.nom + ' sorti : ' + (x.sortis - x.aAttribuer) + ' seulement.');
+    gk = null;
+  } else {
+    var c = candidats(mat).filter(function (z) { return z.cle === gk; })[0];
+    if (!c || q > c.qty) return dire('Ce groupe n\'a que ' + (c ? c.qty : 0) + ' de ce matériel.');
+  }
+  var m = enregistrer({ type: 'constate', mat: mat, qty: q, etat: etat === 'abime' ? 'abime' : 'bon', gkey: gk });
+  if (!m) return;
+  render(); dire(gk ? 'Retour constaté enregistré.' : 'Retour constaté enregistré : il reste à attribuer.', 'bon');
+};
+A.attribuer = function (el) {
+  var gk = valeur('at-' + el.dataset.id);
+  if (!gk) return dire('Choisissez le groupe.');
+  var e = R.aAttribuer.filter(function (z) { return z.id === el.dataset.id; })[0];
+  var c = e ? candidats(e.mat).filter(function (z) { return z.cle === gk; })[0] : null;
+  if (!e || !c || c.qty < e.restant) return dire('Ce groupe n\'a pas assez de ce matériel.');
+  var m = enregistrer({ type: 'attribue', ref: el.dataset.id, gkey: gk });
+  if (!m) return;
+  render(); dire('Retour attribué.', 'bon');
+};
+
+A.ajouterMat = function () {
+  var nom = propre(valeur('a-nom')), type = valeur('a-type'), q = entierSaisi(valeur('a-qty')), seuilTxt = valeur('a-seuil').trim();
+  if (!nom) return dire('Écrivez le nom du matériel.');
+  if (donnees.materiels.some(function (m) { return norm(m.nom) === norm(nom); })) return dire('Ce matériel existe déjà.');
+  if (!q || q < 1) return dire('La quantité doit être un nombre entier supérieur à zéro.');
+  var seuil = null;
+  if (type === 'consommable' && seuilTxt !== '') {
+    seuil = entierSaisi(seuilTxt);
+    if (seuil === null) return dire('Le seuil doit être un nombre entier.');
+  }
+  var mat = { id: 'M' + aleatoire(8), nom: nom, type: type === 'consommable' ? 'consommable' : 'revient', seuil: seuil };
+  var ok = enregistrer({ type: 'stock', mat: mat.id, delta: q, motif: 'creation' }, mat);
+  if (!ok) return;
+  render(); dire('Matériel ajouté.', 'bon');
+};
+A.gerer = function (el) { ui.matOuvert = ui.matOuvert === el.dataset.id ? null : el.dataset.id; render(); };
+function corrigerTotal(el, sens) {
+  var id = el.dataset.id, q = entierSaisi(valeur('ct-' + id)), m = R.matsParId[id];
+  if (!q || q < 1) return dire('La quantité doit être un nombre entier supérieur à zéro.');
+  if (sens < 0 && q > m.reste) return dire('Impossible de retirer plus que le reste (' + m.reste + ').');
+  if (!enregistrer({ type: 'stock', mat: id, delta: sens * q, motif: 'correction' })) return;
+  render(); dire('Total corrigé.', 'bon');
+}
+A.totalPlus = function (el) { corrigerTotal(el, 1); };
+A.totalMoins = function (el) { corrigerTotal(el, -1); };
+A.inventaire = function (el) {
+  var id = el.dataset.id, q = entierSaisi(valeur('iv-' + id));
+  if (q === null) return dire('Écrivez la quantité comptée (nombre entier, 0 possible).');
+  if (!enregistrer({ type: 'inventaire', mat: id, compte: q })) return;
+  render(); dire('Inventaire enregistré : le reste est maintenant ' + q + '.', 'bon');
+};
+A.seuil = function (el) {
+  var id = el.dataset.id, t = valeur('se-' + id).trim(), s = t === '' ? null : entierSaisi(t);
+  if (t !== '' && s === null) return dire('Le seuil doit être un nombre entier.');
+  if (!enregistrer({ type: 'seuil', mat: id, seuil: s })) return;
+  render(); dire('Seuil enregistré.', 'bon');
+};
+A.retrouve = function (el) {
+  var id = el.dataset.id, gk = valeur('rt-g-' + id), q = entierSaisi(valeur('rt-q-' + id));
+  var g = R.groupesParCle[gk], p = g ? g.perdus.filter(function (z) { return z.mat === id; })[0] : null;
+  if (!q || q < 1) return dire('La quantité doit être un nombre entier supérieur à zéro.');
+  if (!p || q > p.qty) return dire('Ce groupe n\'a perdu que ' + (p ? p.qty : 0) + ' de ce matériel.');
+  if (!enregistrer({ type: 'retrouve', gkey: gk, mat: id, qty: q })) return;
+  render(); dire('Retrouvé : remis en stock, perte retirée du groupe.', 'bon');
+};
+function actionAbime(el, type) {
+  var id = el.dataset.id, q = entierSaisi(valeur('ab-' + id)), m = R.matsParId[id];
+  if (!q || q < 1) return dire('La quantité doit être un nombre entier supérieur à zéro.');
+  if (q > m.abimes) return dire('Il n\'y a que ' + m.abimes + ' abîmé(s).');
+  if (!enregistrer({ type: type, mat: id, qty: q })) return;
+  render(); dire(type === 'repare' ? 'Marqué réparé.' : 'Mis au rebut : retiré du stock.', 'bon');
+}
+A.repare = function (el) { actionAbime(el, 'repare'); };
+A.rebut = function (el) { actionAbime(el, 'rebut'); };
+A.archiver = function (el) {
+  var id = el.dataset.id, val = el.dataset.v === '1', m = R.matsParId[id];
+  if (val && (m.tenus > 0 || m.aAttribuer > 0)) return dire('Impossible d\'archiver : ' + (m.tenus > 0 ? m.tenus : m.aAttribuer) + ' pièce(s) sont encore sorties ou à attribuer.');
+  if (!enregistrer({ type: 'archive', mat: id, val: val })) return;
+  ui.matOuvert = null; render(); dire(val ? 'Matériel archivé.' : 'Matériel remis en service.', 'bon');
+};
+
+A.csvTelecharger = function () {
+  if (!R.lots.length) return dire('Rien à exporter : aucun prêt enregistré.');
+  var t = texteCsv();
+  if (telecharger('historique-materiel-' + jourLocal() + '.csv', t)) return dire('Fichier préparé. S\'il ne se télécharge pas, utilisez « Afficher le texte à copier ».', 'bon');
+  ui.csv = t; ui.ouvert.csv = true; render(); dire('Téléchargement impossible : copiez le texte ci-dessous.');
+};
+A.csvAfficher = function () {
+  if (!R.lots.length) return dire('Rien à exporter : aucun prêt enregistré.');
+  ui.csv = '\ufeff' + texteCsv(); ui.ouvert.csv = true; render();
+};
+A.exporter = function () {
+  ui.exportTexte = creerExport(); meta.derniereSauvegarde = Date.now(); sauverMeta(); ui.ouvert.exp = true; render();
+  dire('Texte prêt. Copiez-le et envoyez-le.', 'bon');
+};
+A.copier = function (el) { copierZone(el.dataset.t); };
+A.partager = function () {
+  if (!navigator.share || !ui.exportTexte) return;
+  navigator.share({ text: ui.exportTexte }).catch(function () { });
+};
+A.importer = function () {
+  var t = valeur('maj-zone').trim();
+  if (!t) return dire('Collez d\'abord le texte reçu.');
+  var r = appliquerImport(t);
+  if (r.erreur) return dire(r.erreur);
+  ui.ouvert.maj = true;
+  ui.majResultat = esc(r.ajoutes + ' mouvement(s) ajouté(s), ' + r.doublons + ' doublon(s) ignoré(s)' + (r.materiels ? ', ' + r.materiels + ' matériel(s) nouveau(x)' : '') + (r.invalides ? ', ' + r.invalides + ' ligne(s) illisible(s) ignorée(s)' : '') + '.') +
+    (r.nouvelles ? '<br><b class="verif">À VÉRIFIER : ' + r.nouvelles + ' point(s) nouveau(x) à contrôler (voir en haut de l\'écran).</b>' : '');
+  render(); dire('Mise à jour terminée.', 'bon');
+};
+A.imprimer = function (el) { imprimer(el.dataset.k, el.dataset.id); };
+
+/* ===================================================================
+   ÉVÉNEMENTS
+   =================================================================== */
+function desarmer(sauf) {
+  var l = document.querySelectorAll('[data-armed="1"]'), i;
+  for (i = 0; i < l.length; i++) {
+    if (l[i] !== sauf) { l[i].textContent = l[i].dataset.l0; l[i].dataset.armed = '0'; l[i].classList.remove('arme'); }
+  }
+}
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-a]') : null;
+  desarmer(el);
+  if (!el || el.disabled) return;
+  if (el.dataset.cl && el.dataset.armed !== '1') {
+    el.dataset.l0 = el.textContent; el.textContent = el.dataset.cl; el.dataset.armed = '1'; el.classList.add('arme');
+    return;
+  }
+  if (el.dataset.a !== 'fermerMsg') { msgCourant = null; majMsg(); }
+  var f = A[el.dataset.a];
+  if (!f) return;
+  try { f(el); } catch (err) { dire('Une erreur est survenue : l\'action n\'a pas été enregistrée.'); }
+});
+
+var INP = {};
+INP.id = function (el) { stores[el.dataset.st][el.dataset.f] = el.value; };
+INP.deadline = function (el) { stores[el.dataset.st].deadline = el.value; };
+INP.signataire = function (el) { stores[el.dataset.st].signataire = el.value; };
+INP.selqty = function (el) {
+  var st = stores[el.dataset.st], it = itemsSel(el.dataset.st).filter(function (x) { return x.id === el.dataset.id; })[0];
+  if (!it) return;
+  if (el.value === '') { st.sel[it.id] = 0; return; }
+  var v = parseInt(el.value, 10);
+  if (isNaN(v) || v < 0) v = 0;
+  if (v > it.max) { v = it.max; el.value = v; dire('Maximum : ' + it.max + ' pour ' + it.nom + '.'); }
+  st.sel[it.id] = v;
+  var c = document.getElementById('sc-' + el.dataset.st + '-' + it.id);
+  if (c) c.textContent = txtCalc(it, v);
+};
+INP.ret = function (el) {
+  var id = el.dataset.m, s = retourSt[id] = retourSt[id] || { bon: 0, abime: 0, perdu: 0 };
+  var v = el.value.trim() === '' ? 0 : entierSaisi(el.value);
+  if (v === null) { dire('Quantité entière positive uniquement.'); v = 0; }
+  s[el.dataset.f] = v;
+  var g = R.groupesParCle[ui.groupe], l = g ? g.lignes.concat(g.conso).filter(function (z) { return z.mat === id; })[0] : null;
+  var c = document.getElementById('rr-' + id);
+  if (l && c) {
+    c.textContent = txtRetour(l.qty, s);
+    var tot = (s.bon || 0) + (s.abime || 0) + (s.perdu || 0);
+    c.className = 'calc' + (tot > l.qty ? ' verif' : '');
+    if (tot > l.qty) dire('Impossible de rendre plus que ce que le groupe a (' + l.qty + ' pour ' + l.nom + ').');
+  }
+};
+INP.inv = function (el) {
+  var m = R.matsParId[el.dataset.id], c = document.getElementById('ivr-' + el.dataset.id), v = entierSaisi(el.value);
+  if (!m || !c) return;
+  c.textContent = v === null ? 'Écart = compté − reste ' + m.reste : 'Écart = compté ' + v + ' − reste ' + m.reste + ' = ' + (v - m.reste > 0 ? '+' : '') + (v - m.reste);
+};
+INP.recherche = function (el) { var z = document.getElementById('hist-liste'); if (z) z.innerHTML = htmlHistorique(el.value); };
+document.addEventListener('input', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-i]') : null;
+  if (el && INP[el.dataset.i]) INP[el.dataset.i](el);
+});
+
+var CHG = {};
+CHG.sel = function (el) {
+  var st = stores[el.dataset.st];
+  if (el.checked) st.sel[el.dataset.id] = 1; else delete st.sel[el.dataset.id];
+  majSel(el.dataset.st);
+};
+CHG.kmat = function () { majCandidatsConstat(); };
+CHG.atype = function (el) { var b = document.getElementById('a-seuilbox'); if (b) b.style.display = el.value === 'consommable' ? 'block' : 'none'; };
+document.addEventListener('change', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-ch]') : null;
+  if (el && CHG[el.dataset.ch]) { CHG[el.dataset.ch](el); return; }
+  var id = e.target.closest ? e.target.closest('[data-i="id"]') : null;
+  if (id && id.dataset.f === 'nom') {
+    var st = stores[id.dataset.st], k = norm(id.value);
+    var m = R.groupes.filter(function (g) { return norm(g.nom) === k; });
+    if (m.length === 1 && !propre(st.classe) && !propre(st.filiere) && !propre(st.chef)) {
+      st.classe = m[0].classe; st.filiere = m[0].filiere; st.chef = m[0].chef;
+      ['classe', 'filiere', 'chef'].forEach(function (f) { var i = document.getElementById('id-' + id.dataset.st + '-' + f); if (i) i.value = st[f]; });
+    }
+  }
+});
+document.addEventListener('toggle', function (e) {
+  var d = e.target;
+  if (d && d.dataset && d.dataset.k) ui.ouvert[d.dataset.k] = d.open;
+}, true);
+window.addEventListener('afterprint', function () { var z = $('#zone-impression'); if (z) z.innerHTML = ''; });
+
+function lier() { if ($('#sig-pret')) monterSig('pret'); if ($('#sig-transfert')) monterSig('transfert'); }
+
+app = document.getElementById('app');
+render();
+</script>
+</body>
+</html>
